@@ -1,0 +1,108 @@
+// A stand-in for Ollama's OpenAI-compatible API, for checking the whole agent loop
+// (chat -> model -> website_* tools -> Pic moves) without a real model or key.
+// It plays a fixed script: read the cove, then build, move, do a trick or visit a
+// neighbor island, then answer. It also plays the island keepers when Pic visits.
+//
+//   node tools/dev/fake_ollama.mjs        # listens on http://127.0.0.1:11434
+//   open http://localhost:8080/?llm=ollama&ollama_model=fake-pic
+import http from "node:http";
+
+const PORT = Number(process.env.PORT || 11434);
+const log = (...a) => process.env.QUIET || console.log(...a);
+
+function sse(res, chunks) {
+  res.writeHead(200, { "Content-Type": "text/event-stream", "Access-Control-Allow-Origin": "*" });
+  for (const c of chunks) res.write(`data: ${JSON.stringify(c)}\n\n`);
+  res.end("data: [DONE]\n\n");
+}
+
+function toolCall(name, args) {
+  const id = `call_${Math.random().toString(36).slice(2, 8)}`;
+  return [
+    { choices: [{ index: 0, delta: { role: "assistant", tool_calls: [{ index: 0, id, type: "function", function: { name, arguments: JSON.stringify(args) } }] } }] },
+    { choices: [{ index: 0, delta: {}, finish_reason: "tool_calls" }] },
+  ];
+}
+
+function text(t) {
+  return [
+    { choices: [{ index: 0, delta: { role: "assistant", content: t } }] },
+    { choices: [{ index: 0, delta: {}, finish_reason: "stop" }] },
+  ];
+}
+
+function plan(body) {
+  const msgs = body.messages || [];
+  const tools = (body.tools || []).map((t) => t.function?.name);
+  const lastUser = [...msgs].reverse().find((m) => m.role === "user");
+  const ask = String(lastUser?.content || "").toLowerCase();
+  const since = msgs.slice(msgs.lastIndexOf(lastUser) + 1);
+  const results = since.filter((m) => m.role === "tool");
+  const called = since.flatMap((m) => (m.tool_calls || []).map((c) => c.function.name));
+  log("tools offered:", tools.join(", "));
+  const system = String(msgs[0]?.content || "");
+  const keeper = /You are (Oona|Gus|Orla)\b/.exec(system)?.[1];
+  if (keeper) {
+    const gift = { Oona: '"Forests Under the Sea"', Gus: "Sea glass marble", Orla: "Geminids sticker" }[keeper];
+    return text(`Hello, Pic! (fake ${keeper}) Welcome to my island. Here's something for you.\nSOUVENIR: ${gift}`);
+  }
+  log("ask:", ask.slice(0, 80), "| called so far:", called.join(", ") || "-");
+  if (!called.includes("website_get_cove_state")) return toolCall("website_get_cove_state", {});
+  let state = {};
+  try {
+    const raw = JSON.parse(results[0]?.content || "{}");
+    state = raw.result || raw.output || raw;
+  } catch {}
+  if (/build/.test(ask) && !called.includes("website_build")) {
+    const free = (state.building?.lots || []).find((l) => !l.building && !l.floating)?.id || "dune_west";
+    return toolCall("website_build", {
+      name: "Pebble Museum", lot: free, note: "For my shiniest pebbles.",
+      parts: [
+        { shape: "box", size: [3.2, 1.8, 2.6], at: [0, 0, 0], ink: "cream" },
+        { shape: "dome", size: [2.4, 1.2, 2.4], at: [0, 1.8, 0], ink: "teal" },
+        { shape: "cylinder", size: [0.4, 1.8, 0.4], at: [-1.2, 0, 1.4], ink: "pink" },
+        { shape: "cylinder", size: [0.4, 1.8, 0.4], at: [1.2, 0, 1.4], ink: "pink" },
+        { shape: "box", size: [3.2, 0.3, 0.8], at: [0, 1.8, 1.4], ink: "mustard" },
+        { shape: "sphere", size: [0.5, 0.5, 0.5], at: [0, 3.0, 0], ink: "mustard" },
+      ],
+    });
+  }
+  const islandTool = tools.find((t) => t?.endsWith("_gull_market"));
+  if (/visit|trip|island|market/.test(ask) && islandTool) {
+    if (!called.includes("website_set_sail")) return toolCall("website_set_sail", { island: "gull_market" });
+    if (!called.includes(islandTool)) return toolCall(islandTool, { request: "Hi Gus! It's Pic. Anything shiny today?" });
+    if (!called.includes("website_come_home")) {
+      let reply = String(results.at(-1)?.content || "");
+      try {
+        reply = JSON.parse(reply).text ?? reply;
+      } catch {}
+      const souvenir = /SOUVENIR:\s*(.+)/.exec(reply)?.[1]?.trim();
+      return toolCall("website_come_home", { island: "gull_market", souvenir, story: souvenir ? `I swam to the Gull Market and Gus gave me a ${souvenir}!` : "I tried to visit the Gull Market, but nobody answered." });
+    }
+  }
+  if (/tide|^go /.test(ask) && !called.includes("website_go_to_place")) {
+    return toolCall("website_go_to_place", { place: "tide_pools", say: "Starfish, here I come!" });
+  }
+  if (/trick|spin/.test(ask) && !called.includes("website_do_trick")) return toolCall("website_do_trick", { trick: "spin", say: "Ta-da!" });
+  const last = results.at(-1)?.content || "";
+  return text(`Arf! Done. (fake model saw: ${last.slice(0, 120)})`);
+}
+
+http.createServer((req, res) => {
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" });
+    return res.end();
+  }
+  if (req.method === "GET" && req.url.endsWith("/models")) {
+    res.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+    return res.end(JSON.stringify({ object: "list", data: [{ id: "fake-pic", object: "model" }, { id: "gemma4:e4b", object: "model" }] }));
+  }
+  if (req.method === "POST" && req.url.endsWith("/chat/completions")) {
+    let raw = "";
+    req.on("data", (d) => (raw += d));
+    req.on("end", () => sse(res, plan(JSON.parse(raw || "{}"))));
+    return;
+  }
+  res.writeHead(404, { "Access-Control-Allow-Origin": "*" });
+  res.end();
+}).listen(PORT, "127.0.0.1", () => log(`fake Ollama on http://127.0.0.1:${PORT}/v1`));

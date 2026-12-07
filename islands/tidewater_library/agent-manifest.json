@@ -1,0 +1,68 @@
+{
+  "brand": "Tidewater Library",
+  "networks": [
+    {
+      "name": "tidewater_library",
+      "front_man": "oona",
+      "hocon": "./tidewater_library.network.json",
+      "description": "Oona the octopus, librarian of the Tidewater Library, a library in a sunken ship. Lends books to visitors and shares one true ocean fact per visit.",
+      "tags": [
+        "agentified-website",
+        "character",
+        "pic-neighbor-island"
+      ],
+      "sample_queries": [
+        "Hi Oona! Can I borrow a book about kelp?",
+        "What's your favorite ocean fact?",
+        "Do you have a book about seals?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This island calls no other sites. Pic's Cove calls it."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "tidewater_library",
+    "front_man": "oona",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2c3557"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "tidewater_library",
+        "front_man": "oona",
+        "aliases": [
+          "tidewater_library",
+          "oona"
+        ],
+        "url": "tidewater_library"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": false,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  }
+}

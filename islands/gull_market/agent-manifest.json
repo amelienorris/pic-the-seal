@@ -1,0 +1,68 @@
+{
+  "brand": "Gull Market",
+  "networks": [
+    {
+      "name": "gull_market",
+      "front_man": "gus",
+      "hocon": "./gull_market.network.json",
+      "description": "Gus the gull, who runs a trinket stall at the Gull Market, a floating market of odd treasures. Trades trinkets and shares the latest harbor gossip.",
+      "tags": [
+        "agentified-website",
+        "character",
+        "pic-neighbor-island"
+      ],
+      "sample_queries": [
+        "Hi Gus! What's for trade today?",
+        "Any gossip from the harbor?",
+        "Do you have anything shiny?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This island calls no other sites. Pic's Cove calls it."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "gull_market",
+    "front_man": "gus",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2c3557"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "gull_market",
+        "front_man": "gus",
+        "aliases": [
+          "gull_market",
+          "gus"
+        ],
+        "url": "gull_market"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": false,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  }
+}

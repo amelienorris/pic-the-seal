@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "otter_observatory",
+      "front_man": "orla",
+      "aliases": [
+        "otter_observatory",
+        "orla"
+      ],
+      "url": "otter_observatory"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

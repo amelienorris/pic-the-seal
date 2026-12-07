@@ -1,0 +1,70 @@
+# Pic's brain job: every six hours Pic gets free time on his own, in a headless browser
+# on this runner, and what he does (journal, buildings, island trips) is committed to
+# state/pic_state.json, the shared story every visitor's cove starts from.
+#
+# Setup (repository Settings):
+#   Secrets and variables > Actions > Secrets:    PIC_LLM_KEY       your router API key
+#   Secrets and variables > Actions > Variables:  PIC_LLM_BASE_URL  optional, default Otari
+#                                                 PIC_LLM_MODEL     optional, default the network's
+# Without PIC_LLM_KEY the job skips. Run it by hand from the Actions tab ("Run workflow").
+name: Pic's brain
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pic-brain
+  cancel-in-progress: false
+
+jobs:
+  free-time:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PIC_LLM_KEY: ${{ secrets.PIC_LLM_KEY }}
+      PIC_LLM_BASE_URL: ${{ vars.PIC_LLM_BASE_URL }}
+      PIC_LLM_MODEL: ${{ vars.PIC_LLM_MODEL }}
+    steps:
+      - name: Skip without a key
+        if: env.PIC_LLM_KEY == ''
+        run: echo "::notice::PIC_LLM_KEY is not set, so Pic stays asleep. Add it under Settings > Secrets and variables > Actions."
+
+      - uses: actions/checkout@v4
+        if: env.PIC_LLM_KEY != ''
+
+      - uses: actions/setup-node@v4
+        if: env.PIC_LLM_KEY != ''
+        with:
+          node-version: 22
+
+      - name: Install a headless browser
+        if: env.PIC_LLM_KEY != ''
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Check the site first
+        if: env.PIC_LLM_KEY != ''
+        run: npm test
+
+      - name: Give Pic free time
+        if: env.PIC_LLM_KEY != ''
+        run: node --import ./tests/three-hook.mjs tools/brain/run.mjs
+
+      - name: Save Pic's story
+        if: env.PIC_LLM_KEY != ''
+        run: |
+          if git diff --quiet -- state/pic_state.json; then
+            echo "Nothing new in Pic's story."
+            exit 0
+          fi
+          git config user.name "Pic the seal (brain job)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/pic_state.json
+          git commit -m "Pic's free time: $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git push

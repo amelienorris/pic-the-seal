@@ -1,0 +1,179 @@
+// Pic's brain job: gives Pic free time while nobody is watching, then saves what he did
+// to state/pic_state.json, the shared story every visitor's cove starts from.
+//
+// It serves the site and the islands on this machine (tools/dev/serve_dev.mjs), opens the
+// cove in a headless browser and runs Pic's real agent loop there: the same network, the
+// same website_* tools and the same island trips a visitor sees. Nothing a visitor typed
+// is involved, so only Pic's own journal, buildings and trips reach the shared file.
+//
+// Model settings come from the environment, never from the repo:
+//   PIC_LLM_KEY       API key for the router (required unless --ollama)
+//   PIC_LLM_BASE_URL  OpenAI-compatible router (default: Otari, as in agent-manifest.json)
+//   PIC_LLM_MODEL     Model name (default: the network's own)
+//
+//   node tools/brain/run.mjs                 # real run, writes state/pic_state.json
+//   node tools/brain/run.mjs --ollama fake-pic --dry-run   # local check, writes nothing
+import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { checkDesign, LIMITS } from "../../js/world/buildings.js";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const STATE_FILE = path.join(ROOT, "state", "pic_state.json");
+const PIC_PORT = 8180;
+const ISLAND_PORT = 8181;
+const TURN_TIMEOUT_MS = 4 * 60 * 1000;
+const MAX_JOURNAL = 60;
+const MAX_TRIPS = 40;
+
+/** Free-time nudges, picked by the hour so runs vary. Pic still decides for himself. */
+export const NUDGES = [
+  "You have some free time and nobody is watching. Decide for yourself what you'd like to do, based on your mood and favorite things. Then write a short journal entry about it.",
+  "Free time! If you feel curious, maybe visit one of your neighbor islands. Or do whatever you like best right now. Write a short journal entry afterwards.",
+  "You have the cove to yourself for a while. Maybe build something new, or improve the cove. It's up to you. Write a short journal entry afterwards.",
+  "Quiet time in the cove. Wander somewhere, do what a seal does, and write a short journal entry about what you noticed.",
+];
+
+export function parseArgs(argv) {
+  const opts = { ollama: null, dryRun: false, nudge: null };
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === "--ollama") opts.ollama = argv[++i] || "gemma4:e4b";
+    else if (argv[i] === "--dry-run") opts.dryRun = true;
+    else if (argv[i] === "--nudge") opts.nudge = Number(argv[++i]);
+    else throw new Error(`Unknown argument: ${argv[i]}`);
+  }
+  return opts;
+}
+
+/**
+ * Merge what Pic did in the browser into the shared state. Pure, so tests can check it.
+ *
+ * :param canon: The current shared state.
+ * :param after: App.page.state from the browser after the turn.
+ * :param run: {at, model, steps} for "How Pic thinks".
+ * :return: The new shared state.
+ */
+export function mergeCanon(canon, after, run) {
+  const next = structuredClone(canon);
+  const clean = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined && o[k] !== null).map((k) => [k, o[k]]));
+  const knownJ = new Set((canon.journal || []).map((j) => j.id));
+  const newJournal = (after.journal || []).filter((j) => j.by === "pic" && !knownJ.has(j.id));
+  next.journal = [...(canon.journal || []), ...newJournal.map((j) => clean(j, ["id", "at", "place", "text", "souvenir", "island"]))].slice(-MAX_JOURNAL);
+  // Buildings: the page's full list is the truth (Pic may build or take down), but only
+  // designs that pass the same checks the page uses are kept.
+  next.buildings = [];
+  for (const b of after.buildings || []) {
+    const check = checkDesign(b.design);
+    if (check.ok && next.buildings.length < LIMITS.buildings) next.buildings.push({ id: b.id, at: b.at, design: check.design });
+  }
+  const knownT = new Set((canon.trips || []).map((t) => t.id));
+  const newTrips = (after.trips || []).filter((t) => t.by !== "canon" && !knownT.has(t.id));
+  next.trips = [...(canon.trips || []), ...newTrips.map((t) => clean(t, ["id", "at", "island", "souvenir", "story"]))].slice(-MAX_TRIPS);
+  const round = (v) => Math.round(Math.min(10, Math.max(0, Number(v) || 0)) * 10) / 10;
+  if (after.mood) next.mood = Object.fromEntries(["hunger", "curiosity", "energy", "contentment"].map((k) => [k, round(after.mood[k])]));
+  next.last_run = { at: run.at, model: run.model, steps: run.steps.slice(0, 16) };
+  next.updated_at = run.at;
+  return next;
+}
+
+/** JSON with short number lists on one line, so building designs stay readable in diffs. */
+export function formatState(state) {
+  return `${JSON.stringify(state, null, 2).replace(/\[\s*(-?[\d.]+),\s*(-?[\d.]+),\s*(-?[\d.]+)\s*\]/g, "[$1, $2, $3]")}\n`;
+}
+
+async function waitForServer(url, tries = 50) {
+  for (let i = 0; i < tries; i++) {
+    try {
+      if ((await fetch(url)).ok) return;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  throw new Error(`The local server did not start at ${url}`);
+}
+
+async function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  const key = process.env.PIC_LLM_KEY || "";
+  if (!opts.ollama && !key) throw new Error("Set PIC_LLM_KEY (a repository secret in GitHub Actions), or pass --ollama <model> for a local check.");
+  const server = spawn(process.execPath, [path.join(ROOT, "tools/dev/serve_dev.mjs")], {
+    env: { ...process.env, PIC_PORT: String(PIC_PORT), ISLAND_PORT: String(ISLAND_PORT) },
+    stdio: "ignore",
+  });
+  let browser;
+  try {
+    // A globally installed Playwright is found by require, not by import.
+    const { chromium } = await import("playwright").catch(() => createRequire(import.meta.url)("playwright"));
+    await waitForServer(`http://localhost:${PIC_PORT}/agent-manifest.json`);
+    const hour = new Date().getUTCHours();
+    const nudge = NUDGES[Number.isInteger(opts.nudge) ? opts.nudge % NUDGES.length : hour % NUDGES.length];
+    // Software WebGL, so the 3D cove runs on a runner with no GPU.
+    browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+    const page = await browser.newPage();
+    page.on("pageerror", (e) => console.error("page error:", e.message));
+    let url = `http://localhost:${PIC_PORT}/?mind=1`;
+    if (opts.ollama) url += `&llm=ollama&ollama_model=${encodeURIComponent(opts.ollama)}`;
+    else {
+      url += "&llm=brain";
+      const settings = { key, router: process.env.PIC_LLM_BASE_URL || "https://api.otari.ai/api/v1", model: process.env.PIC_LLM_MODEL || undefined };
+      await page.addInitScript((s) => { globalThis.__PIC_BRAIN__ = s; }, settings);
+    }
+    await page.goto(url, { waitUntil: "load" });
+    await page.waitForFunction(() => window.__nsweb?.engine && document.querySelector("#ns-input"), null, { timeout: 30000 });
+    // The job's owner chose the islands, so Pic's own visits are allowed here.
+    page.on("dialog", (d) => d.dismiss());
+    const consent = setInterval(async () => {
+      try {
+        const allow = page.getByRole("button", { name: /^Allow$/ });
+        if (await allow.count()) await allow.first().click();
+      } catch {}
+    }, 500);
+    console.log(`Free time: ${nudge}`);
+    const result = await page.evaluate(async ({ nudge, timeout }) => {
+      const trace = window.__nsweb.trace;
+      const done = new Promise((resolve) => {
+        trace.addEventListener("event", (e) => {
+          if (e.detail.kind === "run" && (e.detail.phase === "end")) resolve(e.detail);
+        });
+      });
+      const input = document.querySelector("#ns-input");
+      input.value = nudge;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      document.querySelector("#ns-send").click();
+      const end = await Promise.race([done, new Promise((r) => setTimeout(() => r({ status: "timeout" }), timeout))]);
+      // Let Pic finish walking to a lot so a new building is saved, then read his state.
+      await new Promise((r) => setTimeout(r, 1500));
+      const { App } = await import("/js/app.js");
+      const steps = [...document.querySelectorAll("#mind .mind-turn .mind-step")].map((li) => {
+        const text = li.querySelector(".mind-text")?.textContent || "";
+        const res = li.querySelector(".mind-result")?.textContent || "";
+        return `${text}${res ? ` ${res}` : ""}`.trim();
+      })
+        // Keep what Pic did, without timings or this runner's local addresses.
+        .filter((t) => !/^(Thought for|Thinking…|Read .*agent card)/.test(t))
+        .map((t) => t.replace(/ \((\d+(\.\d+)?) (ms|s)\)/g, ""));
+      const model = window.__nsweb.engine.modelOverride || "";
+      return { end: { status: end.status, error: end.error || null }, state: JSON.parse(JSON.stringify(App.page.state)), steps, model };
+    }, { nudge, timeout: TURN_TIMEOUT_MS });
+    clearInterval(consent);
+    for (const s of result.steps) console.log(`  - ${s}`);
+    if (result.end.status !== "ok") throw new Error(`Pic's turn did not finish: ${result.end.status} ${result.end.error || ""}`);
+    const canon = JSON.parse(await readFile(STATE_FILE, "utf8"));
+    const next = mergeCanon(canon, result.state, { at: new Date().toISOString(), model: result.model || "the network's default model", steps: result.steps });
+    const added = next.journal.length - canon.journal.length;
+    console.log(`Journal +${added}, buildings ${canon.buildings.length} -> ${next.buildings.length}, trips ${(canon.trips || []).length} -> ${next.trips.length}`);
+    if (opts.dryRun) console.log("Dry run: state/pic_state.json not changed.");
+    else await writeFile(STATE_FILE, formatState(next));
+  } finally {
+    await browser?.close();
+    server.kill();
+  }
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  main().catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}

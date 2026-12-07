@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "tidewater_library",
+      "front_man": "oona",
+      "aliases": [
+        "tidewater_library",
+        "oona"
+      ],
+      "url": "tidewater_library"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

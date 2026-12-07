@@ -1,1 +1,142 @@
-# pic-the-seal
+# Pic the seal
+
+Pic is a harbor seal who lives in **Pic's Cove**, a little 3D world on the open agentic web.
+He wanders on his own, naps on his rock, eats the fish visitors toss him, keeps a journal,
+and builds things of his own design. Chat with him and he can really move around, do
+tricks, write in his journal and build.
+
+Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
+It is an open agentic website as defined by the
+[Worldwide Agentic Web MVP spec](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
+(MVP Profile, as of the start of the submission period on Nov 11, 2026; spec commit `fd872b9`).
+
+## What's in the site
+
+| Spec requirement | File |
+| --- | --- |
+| Public agent network (JSON, Neuro SAN format) | `pic_the_seal.network.json`, built from `pic_the_seal.hocon` |
+| Agent-site manifest | `agent-manifest.json` (front agent `pic`), plus `links.json` |
+| Browser runtime | `runtime/` (booted by `site.js`) |
+| Interface for people | the 3D cove (`index.html`, `js/`) and the **Talk to Pic** chat |
+| LLM and key settings (BYOK) | the chat's **AI model settings** panel |
+| Agents act on the website | `site-actions.js`: `website_*` tools that move Pic, do tricks, feed him, write his journal and build |
+| Callable by other agentic sites | network URL: `<site>/pic_the_seal` |
+| Calls other agentic sites | three neighbor islands in `islands/`, each its own small agent site |
+
+Discovery files written by the build: `agent-mcp.json`, `.well-known/nsdeploy.json`,
+`.well-known/nsdeploy-agent.json`, `bridge/`.
+
+## How Pic works
+
+- **Body (code, no AI):** `js/world/` draws the cove with three.js and moves Pic. Everything
+  is built from code, in a risograph print style.
+- **Everyday habits (code, no AI):** `js/app.js` keeps Pic's mood (hunger, curiosity, energy,
+  happiness), which drifts over time. When he gets bored he picks a place from his mood and
+  favorite things. This runs for every visitor, with or without an AI key.
+- **Mind (the agent network):** `pic_the_seal.hocon` defines Pic's personality. The agent reads
+  the cove with `website_get_cove_state` and acts with `website_go_to_place`,
+  `website_do_trick`, `website_toss_fish`, `website_write_journal`, `website_build` and
+  `website_remove_building`.
+- **Building:** Pic designs buildings as plain data: up to 24 simple shapes (box, cylinder,
+  cone, sphere, dome, ring, wedge) in the cove's inks, on one of 12 lots. The site checks and
+  clamps every design (`js/world/buildings.js`), so a model can never run code or break the
+  world.
+- **Island trips (agent to agent):** `islands/` holds three neighbor islands, each a small
+  agentic website of its own: Tidewater Library (Oona the octopus, true ocean facts), Gull
+  Market (Gus the gull, trinkets and gossip) and Otter Observatory (Orla the otter, the
+  night sky). A trip is `website_set_sail`, then the island's partner tool, then
+  `website_come_home`: Pic dives through that island's portal buoy, the island's own agent
+  answers (it runs in the visitor's browser, after the consent card when it's on another
+  origin), and Pic swims home with a souvenir and a journal entry.
+- **How Pic thinks:** a live panel (`js/mind.js`) that shows each model step, tool call and
+  island visit from the runtime's trace, in plain words, with a thought cloud over Pic and
+  a ring where he decided to go. It also logs his instinct decisions (the no-AI habits).
+- **Atlas of the agentic web:** a hand-drawn chart (`js/atlas.js`) of the cove and the
+  islands, with routes that turn bold once Pic has swum them, and a card for each site read
+  live from its public `agent-manifest.json`. Visitors can chart any other site that
+  publishes an agent card. Pic never contacts those.
+- **Memory:** each visitor's cove is saved in their browser. `state/pic_state.json` is Pic's
+  shared story, which everyone starts from. The brain job updates it.
+- **Brain job (lives while you're away):** `.github/workflows/pic-brain.yml` runs every six
+  hours. `tools/brain/run.mjs` serves the site on the runner, opens it in a headless
+  browser and gives Pic free time with his real agent loop. Only Pic's own new journal
+  entries, buildings and trips are merged into `state/pic_state.json` and committed. What he
+  did shows in **How Pic thinks** under "While nobody was watching".
+
+## Run it locally
+
+Needs Node.js 22 or newer.
+
+```shell
+npm run dev            # Pic on http://localhost:8080, the islands on http://127.0.0.1:8101
+npm test               # unit tests (actions, buildings, islands, atlas, brain merge, network)
+npm run build:network  # rebuild pic_the_seal.network.json after editing the .hocon
+npm run build:islands  # rebuild the islands' networks after editing their .hocon files
+```
+
+`npm run dev` serves Pic and the islands as two separate origins, so a trip on your
+computer crosses sites exactly as it will when hosted (with the consent card). The repo
+names the islands by their hosted URLs; the dev server swaps in the local ones as it serves
+the files, so nothing in the repo changes. (`npm run serve` still serves Pic alone.)
+
+To chat, open **AI model settings** in the chat panel and connect a provider (Otari or
+OpenRouter, or paste a key). Your key stays in your browser. On localhost the runtime also
+keeps it in a cookie, so use a key with a low spending limit and delete the saved setup
+when you're done.
+
+### Free local testing with Ollama
+
+Run Pic on a free model on your own computer while you develop, with no key and no cost.
+
+1. Install [Ollama](https://ollama.com) and pull a model that can call tools:
+   `ollama pull gemma4:e4b` (about 3 GB; `qwen3:8b` or `llama3.1:8b` also work if your
+   computer has the memory).
+2. `npm run dev:ollama` checks that Ollama is running and prints the link to open.
+3. `npm run dev`, then open `http://localhost:8080/?llm=ollama` (add
+   `&ollama_model=qwen3:8b` to pick another model).
+
+This only works on your own computer (`localhost`), never on the hosted site, and it
+doesn't change your saved AI settings. Local models are slower and less clever than cloud
+ones, so expect simpler buildings. To check the whole chat-to-action loop with no model at
+all, run `npm run dev:fake-model` instead of Ollama: a scripted stand-in that reads the
+cove, builds a "Pebble Museum" or visits the Gull Market, and answers. It plays the island
+keepers too.
+
+`npm run brain -- --ollama gemma4:e4b --dry-run` runs the brain job against Ollama and
+prints what Pic did without changing `state/pic_state.json`.
+
+Handy URL options for testing: `?hour=21` (night), `?style=picturebook|clay|paper|sunset`,
+`?pic=harbor|pup|bean`.
+
+## Hosting
+
+Any static host works (GitHub Pages included; add nothing but the files). The public agent
+files need `Access-Control-Allow-Origin: *`, which GitHub Pages sends by default. The
+`.nojekyll` file keeps `.well-known/` published.
+
+The islands live under `islands/` and are published with the site. Their URLs in
+`islands/islands.json` assume GitHub Pages at `https://amelienorris.github.io/pic-the-seal/`.
+If the site moves, change `hosted_origin` and `path` there, the three partner URLs and
+`link_labels` in `pic_the_seal.hocon`, and `allowed_peers` in `agent-manifest.json`, then
+rebuild (`npm test` checks they agree). On GitHub Pages the islands share Pic's origin; to
+show a true cross-site trip to judges, host `islands/` on a second host (for example
+Netlify or Cloudflare Pages) and point `hosted_origin` there.
+
+To turn on the brain job, add a repository secret `PIC_LLM_KEY` (Settings > Secrets and
+variables > Actions), and optionally variables `PIC_LLM_BASE_URL` and `PIC_LLM_MODEL`.
+Use a key with a low spending limit. Without the secret the job skips.
+
+**Never commit API keys or GitHub tokens.** Anything the site serves is public.
+
+## Privacy
+
+Pic never asks for personal details. Visitor chats, offerings and journals stay in the
+visitor's own browser. Chat messages and the cove's state go to the AI provider the visitor
+chooses. On a trip, Pic sends the island only his own short question, and the island's
+agent runs in the visitor's browser with the visitor's model settings. The brain job never
+sees anything a visitor typed: it merges only Pic's own journal entries, buildings and
+trips into the public `state/pic_state.json`.
+
+## License
+
+Apache License 2.0. See `LICENSE` and `NOTICE` for third-party parts.
