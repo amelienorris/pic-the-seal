@@ -210,9 +210,10 @@ files need `Access-Control-Allow-Origin: *`, which GitHub Pages sends by default
 `.nojekyll` file keeps `.well-known/` published.
 
 The islands live under `islands/` and are published on a second site, so a trip from Pic's
-Cove crosses a real site boundary. The repo is deployed to Cloudflare Pages as well
-(production branch `main`, no build command, output directory `/`), and the `_headers` file
-there sends `Access-Control-Allow-Origin: *` so Pic's page can read the islands' agent files.
+Cove crosses a real site boundary. The repo is deployed to Cloudflare as well (Workers
+Builds connected to this repo, project `pic-islands`, production branch `main`). It has no
+build step: `wrangler.jsonc` serves the repo as static assets, `.assetsignore` leaves out
+dev-only folders, and `_headers` sends `Access-Control-Allow-Origin: *` so Pic's page can read the islands' agent files.
 `islands/islands.json` names that host. To move the islands again, run
 
     npm run islands:host -- https://<new-host>            # path defaults to /islands/

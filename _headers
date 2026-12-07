@@ -1,4 +1,4 @@
-# Cloudflare Pages headers for the islands' host (see "Hosting" in README.md).
+# Cloudflare headers for the islands' host (see "Hosting" in README.md).
 # Pic's page, on another site, reads each island's agent files, so everything here is
 # readable cross-origin, as GitHub Pages already allows.
 /*
