@@ -1,0 +1,68 @@
+{
+  "brand": "Otter Observatory",
+  "networks": [
+    {
+      "name": "otter_observatory",
+      "front_man": "orla",
+      "hocon": "./otter_observatory.network.json",
+      "description": "Orla the sea otter, astronomer at the Otter Observatory, a telescope on a rocky sea stack. Shows visitors real things to see in the night sky and hands out star stickers.",
+      "tags": [
+        "agentified-website",
+        "character",
+        "pic-neighbor-island"
+      ],
+      "sample_queries": [
+        "Hi Orla! What can I see in the sky tonight?",
+        "Why does the Moon look different every night?",
+        "Can I have a star sticker?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This island calls no other sites. Pic's Cove calls it."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "otter_observatory",
+    "front_man": "orla",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2c3557"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "otter_observatory",
+        "front_man": "orla",
+        "aliases": [
+          "otter_observatory",
+          "orla"
+        ],
+        "url": "otter_observatory"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": false,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  }
+}

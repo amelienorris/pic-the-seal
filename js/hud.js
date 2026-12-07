@@ -1,5 +1,6 @@
 // The page's own controls around the 3D view: Pic's status and mood, tossing a fish,
 // the journal and buildings list, the camera and the chat panel.
+import { ISLANDS } from "./world/islands.js";
 
 const MOODS = [
   ["hunger", "Hunger"],
@@ -34,6 +35,7 @@ export class Hud {
     this.bindJournal();
     this.bindCamera();
     this.bindChat();
+    this.bindMind();
     page.onChange(() => this.render());
     setInterval(() => this.renderStatus(), 500);
     this.render();
@@ -100,7 +102,7 @@ export class Hud {
       const li = document.createElement("li");
       const meta = document.createElement("p");
       meta.className = "entry-meta";
-      meta.textContent = `${new Date(j.at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} · ${j.place.replace(/_/g, " ")}${j.souvenir ? ` · souvenir: ${j.souvenir}` : ""}`;
+      meta.textContent = `${new Date(j.at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} · ${j.island ? `trip to ${ISLANDS[j.island]?.name || j.island.replace(/_/g, " ")}` : j.place.replace(/_/g, " ")}${j.souvenir ? ` · souvenir: ${j.souvenir}` : ""}`;
       const body = document.createElement("p");
       body.textContent = j.text;
       li.append(meta, body);
@@ -138,6 +140,20 @@ export class Hud {
       btn.setAttribute("aria-pressed", String(on));
       this.page.world.setFollow(on);
     });
+  }
+
+  bindMind() {
+    const panel = document.querySelector("#mind");
+    const toggle = document.querySelector("#btn-mind");
+    if (!panel || !toggle) return;
+    const setOpen = (open) => {
+      panel.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      document.body.classList.toggle("mind-open", open);
+    };
+    toggle.addEventListener("click", () => setOpen(!panel.classList.contains("open")));
+    panel.querySelector("[data-close]").addEventListener("click", () => setOpen(false));
+    if (new URLSearchParams(location.search).get("mind") === "1") setOpen(true);
   }
 
   bindChat() {

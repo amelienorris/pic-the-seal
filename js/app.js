@@ -6,11 +6,16 @@
 import { CoveWorld, PLACES, TRICKS, pacificHour } from "./world/world.js";
 import { LOTS, INKS, SHAPES, LIMITS, checkDesign } from "./world/buildings.js";
 import { Hud } from "./hud.js";
+import { Mind } from "./mind.js";
+import { ISLANDS } from "./world/islands.js";
 
 const STORE_KEY = "pic-cove-v1";
 const FISH = ["herring", "sardine", "anchovy", "shiny_pebble"];
 const MAX_JOURNAL = 60;
 const MAX_OFFERINGS = 30;
+const MAX_TRIPS = 40;
+/** A trip that takes longer than this ends on its own (the island never answered). */
+const TRIP_TIMEOUT_MS = 3 * 60 * 1000;
 
 /** World look. Amelie picked the risograph style and the spotted harbor seal. */
 export const LOOK = { style: "paper", pic: "harbor" };
@@ -42,6 +47,8 @@ function defaultState() {
     journal: [],
     offerings: [],
     buildings: [],
+    trips: [],
+    trip: null,
     saved_at: Date.now(),
   };
 }
@@ -50,6 +57,11 @@ function defaultState() {
 export class PicPage {
   constructor() {
     this.state = this.loadLocal() || defaultState();
+    // A trip never survives a reload: Pic is back at the lookout.
+    if (this.state.trip) {
+      this.state.trip = null;
+      this.state.place = "buoy_lookout";
+    }
     this.catchUpMood((Date.now() - (this.state.saved_at || Date.now())) / 1000);
     this.listeners = new Set();
     this.lastWander = null;
@@ -73,6 +85,9 @@ export class PicPage {
     this.world.placePicAt(this.state.place);
     for (const b of this.state.buildings) this.world.addBuilding(b, false);
     this.hud = new Hud(this);
+    const mindPanel = document.querySelector("#mind");
+    if (mindPanel) this.mind = new Mind(this, mindPanel, this.islandTools?.() || new Map());
+    if (this.pendingTrace) this.attachBrain(this.pendingTrace);
     this.loadCanon();
     this.changed();
   }
@@ -102,6 +117,40 @@ export class PicPage {
     } catch (error) {
       console.warn("Could not load Pic's shared state", error);
     }
+  }
+
+  /** site.js calls this once the agent runtime is up, so "How Pic thinks" can follow it. */
+  attachBrain(trace) {
+    if (!this.mind) {
+      this.pendingTrace = trace;
+      return;
+    }
+    this.pendingTrace = null;
+    this.mind.attach(trace);
+  }
+
+  /** Island partner tools by name, for "How Pic thinks". */
+  islandTools() {
+    return new Map(Object.values(ISLANDS).map((i) => [i.tool, { name: i.name, id: i.id }]));
+  }
+
+  /** Ring the portal buoy of an island. */
+  markIsland(id) {
+    const island = ISLANDS[id];
+    if (!island || !this.world) return;
+    const at = this.world.buoyPosition(island.buoy);
+    this.world.markTarget(at.x, at.z, island.ink);
+  }
+
+  /** {ok: false, reason} while Pic is away on a trip, else null. */
+  awayRefusal() {
+    if (!this.state.trip) return null;
+    return { ok: false, reason: `Pic is away visiting ${ISLANDS[this.state.trip.island]?.name || "a neighbor island"}. Wait until he comes home.` };
+  }
+
+  /** Log a habit for "How Pic thinks". */
+  instinct(text) {
+    this.mind?.instinct(text);
   }
 
   // ---------- State ----------
@@ -158,6 +207,10 @@ export class PicPage {
       }
     }
     m.contentment = clamp10(m.contentment + (5 - m.contentment) * dt / 900);
+    if (this.state.trip && Date.now() - this.state.trip.started > TRIP_TIMEOUT_MS) {
+      this.instinct("The trip took too long, so Pic swam home on his own.");
+      this.comeHome(this.state.trip.island, null, null);
+    }
     this.tickSave = (this.tickSave || 0) + dt;
     if (this.tickSave > 5) {
       this.tickSave = 0;
@@ -183,10 +236,18 @@ export class PicPage {
   wander() {
     const m = this.state.mood;
     const here = this.world.pic.placeId;
-    if (m.energy < 3) return this.goToPlace("sunning_rock", "Sleepy...", { quiet: true });
-    if (m.hunger > 7.5 && here !== "pier") return this.goToPlace("pier", "Hungry. Bucket time?", { quiet: true });
+    if (m.energy < 3) {
+      this.instinct(`Energy is low (${round1(m.energy)}/10), so he heads for the sunning rock to nap.`);
+      return this.goToPlace("sunning_rock", "Sleepy...", { quiet: true });
+    }
+    if (m.hunger > 7.5 && here !== "pier") {
+      this.instinct(`Hunger is high (${round1(m.hunger)}/10), so he checks the fish bucket on the pier.`);
+      return this.goToPlace("pier", "Hungry. Bucket time?", { quiet: true });
+    }
     if (Math.random() < 0.25) {
-      this.world.doTrick(pick(["spin", "wiggle", "clap"]));
+      const trick = pick(["spin", "wiggle", "clap"]);
+      this.instinct(`Got bored and did a ${trick}, just for fun.`);
+      this.world.doTrick(trick);
       return;
     }
     const options = Object.keys(PLACES).filter((id) => id !== here && id !== this.lastWander);
@@ -201,6 +262,10 @@ export class PicPage {
       }
     }
     this.lastWander = here;
+    const why = m.curiosity > 6 && ["tide_pools", "kelp_forest", "buoy_lookout"].includes(choice)
+      ? `curiosity is high (${round1(m.curiosity)}/10) and it's a place to explore`
+      : (this.state.likes[choice] || 0) > 1 ? "it's one of his favorite spots" : "he felt like a change of scenery";
+    this.instinct(`Wandered to the ${PLACES[choice].name.toLowerCase()}: ${why}.`);
     this.goToPlace(choice, null, { quiet: true });
   }
 
@@ -237,12 +302,20 @@ export class PicPage {
       },
       buildings: this.state.buildings.map((b) => ({ id: b.id, name: b.design.name, lot: b.design.lot, note: b.design.note, parts: b.design.parts.length, built: b.at })),
       recent_journal: this.state.journal.slice(-5).map((j) => ({ at: j.at, place: j.place, text: j.text, souvenir: j.souvenir || null })),
+      islands: Object.values(ISLANDS).map((i) => ({
+        id: i.id, name: i.name, keeper: i.keeper, about: i.about, souvenirs: i.souvenir_kind, tool: i.tool, link: i.page,
+        visits: this.state.trips.filter((t) => t.island === i.id && t.souvenir).length,
+      })),
+      trip: this.state.trip ? { island: this.state.trip.island, since: new Date(this.state.trip.started).toISOString() } : null,
+      recent_trips: this.state.trips.slice(-5).map((t) => ({ at: t.at, island: t.island, souvenir: t.souvenir, story: t.story })),
       recent_offerings: this.state.offerings.slice(-5).map((o) => ({ at: o.at, kind: o.kind, note: o.note || null })),
     };
   }
 
   goToPlace(place, reason, { quiet = false } = {}) {
     if (!PLACES[place]) return { ok: false, reason: `Unknown place "${place}". Use an id from places.` };
+    const away = this.awayRefusal();
+    if (away) return away;
     if (this.world.pic.placeId === place && this.world.pic.mode !== "move") {
       if (reason) this.world.say(reason);
       return { ok: true, already_there: true, doing: this.world.status().doing };
@@ -258,6 +331,8 @@ export class PicPage {
 
   doTrick(trick, line) {
     if (!TRICKS.includes(trick)) return { ok: false, reason: `Unknown trick "${trick}". Use one of: ${TRICKS.join(", ")}.` };
+    const away = this.awayRefusal();
+    if (away) return away;
     if (trick === "splash" && !this.world.status().swimming) return { ok: false, reason: "Pic can only splash in the water. Send him to the water first." };
     this.world.doTrick(trick);
     if (line) this.world.say(line);
@@ -273,6 +348,8 @@ export class PicPage {
   /** A visitor tosses Pic a fish, optionally with a word or question attached. */
   feedFish(kind, note, by = "visitor") {
     if (!FISH.includes(kind)) return { ok: false, reason: `Unknown kind "${kind}". Use one of: ${FISH.join(", ")}.` };
+    const away = this.awayRefusal();
+    if (away) return away;
     const clean = String(note || "").trim().slice(0, 120);
     this.world.feed();
     const m = this.state.mood;
@@ -316,6 +393,8 @@ export class PicPage {
   build(design) {
     const check = checkDesign(design);
     if (!check.ok) return check;
+    const away = this.awayRefusal();
+    if (away) return away;
     const d = check.design;
     if (this.lotTaken(d.lot)) return { ok: false, reason: `The ${LOTS[d.lot].name} already has a building. Pick a free lot or take that building down first.` };
     if (this.state.buildings.length >= LIMITS.buildings) return { ok: false, reason: `The cove has room for ${LIMITS.buildings} buildings. Take one down first.` };
@@ -332,6 +411,61 @@ export class PicPage {
     this.world.say("I have an idea...");
     this.changed();
     return { ok: true, building: { id: record.id, name: d.name, lot: d.lot, parts: d.parts.length }, note: "Pic is heading to the lot now and will build it when he gets there." };
+  }
+
+  /** Start a trip to a neighbor island: Pic swims to its portal buoy and dives through. */
+  setSail(island) {
+    const info = ISLANDS[island];
+    if (!info) return { ok: false, reason: `Unknown island "${island}". Use an id from islands: ${Object.keys(ISLANDS).join(", ")}.` };
+    if (this.state.trip) return { ok: false, reason: `Pic is already on a trip to ${ISLANDS[this.state.trip.island].name}. Call website_come_home first.` };
+    if (this.state.mood.energy < 2) return { ok: false, reason: "Pic is far too sleepy to swim that far. Let him nap first." };
+    this.state.trip = { island, started: Date.now() };
+    this.markIsland(island);
+    this.world.sailTo(info.buoy, info.name, () => this.changed());
+    this.world.lookOutToSea();
+    this.world.say(pick([`Off to ${info.name}!`, "Adventure time!", `${info.keeper.split(" ")[0]}, here I come!`]));
+    this.changed();
+    return {
+      ok: true,
+      island: { id: island, name: info.name, keeper: info.keeper },
+      next: `Pic is swimming out to the portal buoy. Now ask ${info.tool} one short question, then call website_come_home with the souvenir.`,
+    };
+  }
+
+  /**
+   * End a trip: Pic surfaces at the portal buoy with his souvenir and swims to the lookout.
+   * A story becomes a journal entry; with no souvenir the trip counts as a visit that
+   * did not happen.
+   */
+  comeHome(island, souvenir, story) {
+    const info = ISLANDS[island];
+    if (!info) return { ok: false, reason: `Unknown island "${island}".` };
+    if (!this.state.trip || this.state.trip.island !== island) {
+      return { ok: false, reason: this.state.trip ? `Pic is on a trip to ${ISLANDS[this.state.trip.island].name}, not ${info.name}.` : "Pic is not on a trip. Call website_set_sail first." };
+    }
+    const gift = String(souvenir || "").replace(/^["']|["']$/g, "").trim().slice(0, 30) || null;
+    const tale = String(story || "").trim().slice(0, 400) || null;
+    const trip = { id: `t-${Date.now().toString(36)}`, at: new Date().toISOString(), island, souvenir: gift, story: tale };
+    this.state.trips.push(trip);
+    this.state.trips = this.state.trips.slice(-MAX_TRIPS);
+    this.state.trip = null;
+    const m = this.state.mood;
+    m.energy = clamp10(m.energy - 1);
+    if (gift) {
+      m.curiosity = clamp10(m.curiosity - 3);
+      m.contentment = clamp10(m.contentment + 2);
+    }
+    let entry = null;
+    if (tale && tale.length >= 10) {
+      entry = { id: `j-${Date.now().toString(36)}`, at: trip.at, place: "buoy_lookout", text: tale, souvenir: gift, island, by: "pic" };
+      this.state.journal.push(entry);
+      this.state.journal = this.state.journal.slice(-MAX_JOURNAL);
+    }
+    this.world.surface(info.buoy);
+    setTimeout(() => this.world.lookAtCove(), 2500);
+    this.pendingSay = gift ? `Back from ${info.name}! I got ${gift}!` : `Back from ${info.name}... empty-flippered.`;
+    this.changed();
+    return { ok: true, trip: { island: info.name, souvenir: gift }, journal_entry: !!entry };
   }
 
   removeBuilding(id) {

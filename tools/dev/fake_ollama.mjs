@@ -1,6 +1,7 @@
 // A stand-in for Ollama's OpenAI-compatible API, for checking the whole agent loop
 // (chat -> model -> website_* tools -> Pic moves) without a real model or key.
-// It plays a fixed script: read the cove, then build, move or do a trick, then answer.
+// It plays a fixed script: read the cove, then build, move, do a trick or visit a
+// neighbor island, then answer. It also plays the island keepers when Pic visits.
 //
 //   node tools/dev/fake_ollama.mjs        # listens on http://127.0.0.1:11434
 //   open http://localhost:8080/?llm=ollama&ollama_model=fake-pic
@@ -39,6 +40,12 @@ function plan(body) {
   const results = since.filter((m) => m.role === "tool");
   const called = since.flatMap((m) => (m.tool_calls || []).map((c) => c.function.name));
   log("tools offered:", tools.join(", "));
+  const system = String(msgs[0]?.content || "");
+  const keeper = /You are (Oona|Gus|Orla)\b/.exec(system)?.[1];
+  if (keeper) {
+    const gift = { Oona: '"Forests Under the Sea"', Gus: "Sea glass marble", Orla: "Geminids sticker" }[keeper];
+    return text(`Hello, Pic! (fake ${keeper}) Welcome to my island. Here's something for you.\nSOUVENIR: ${gift}`);
+  }
   log("ask:", ask.slice(0, 80), "| called so far:", called.join(", ") || "-");
   if (!called.includes("website_get_cove_state")) return toolCall("website_get_cove_state", {});
   let state = {};
@@ -60,7 +67,20 @@ function plan(body) {
       ],
     });
   }
-  if (/tide|go /.test(ask) && !called.includes("website_go_to_place")) {
+  const islandTool = tools.find((t) => t?.endsWith("_gull_market"));
+  if (/visit|trip|island|market/.test(ask) && islandTool) {
+    if (!called.includes("website_set_sail")) return toolCall("website_set_sail", { island: "gull_market" });
+    if (!called.includes(islandTool)) return toolCall(islandTool, { request: "Hi Gus! It's Pic. Anything shiny today?" });
+    if (!called.includes("website_come_home")) {
+      let reply = String(results.at(-1)?.content || "");
+      try {
+        reply = JSON.parse(reply).text ?? reply;
+      } catch {}
+      const souvenir = /SOUVENIR:\s*(.+)/.exec(reply)?.[1]?.trim();
+      return toolCall("website_come_home", { island: "gull_market", souvenir, story: souvenir ? `I swam to the Gull Market and Gus gave me a ${souvenir}!` : "I tried to visit the Gull Market, but nobody answered." });
+    }
+  }
+  if (/tide|^go /.test(ask) && !called.includes("website_go_to_place")) {
     return toolCall("website_go_to_place", { place: "tide_pools", say: "Starfish, here I come!" });
   }
   if (/trick|spin/.test(ask) && !called.includes("website_do_trick")) return toolCall("website_do_trick", { trick: "spin", say: "Ta-da!" });

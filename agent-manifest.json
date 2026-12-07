@@ -17,6 +17,7 @@
         "Here's a sardine for you. The word is 'lighthouse'.",
         "Build yourself a cozy little house on the east dune.",
         "You have some free time. What do you want to do?",
+        "Go visit the Gull Market and bring me back something!",
         "Write in your journal about today.",
         "Can you order me a pizza?"
       ]
@@ -27,11 +28,13 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://amelienorris.github.io"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Local agents and page-local actions only for now. Trips to partner sites come later."
+    "note": "Pic visits only his neighbor islands, listed in islands/islands.json. The visitor's browser runs each island's agent with the visitor's own model settings."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
@@ -80,7 +83,9 @@
       "toss_fish",
       "write_journal",
       "build",
-      "remove_building"
+      "remove_building",
+      "set_sail",
+      "come_home"
     ]
   }
 }

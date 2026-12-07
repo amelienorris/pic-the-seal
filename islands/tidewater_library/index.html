@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A library in a sunken ship. Oona lends books and shares one true ocean fact per visit.">
+    <title>Tidewater Library · a neighbor island of Pic's Cove</title>
+    <link rel="alternate" type="application/json" href="agent-manifest.json" title="Agent manifest">
+    <style>
+      :root { --ink: #2c3557; --paper: #fbf0dc; --accent: #3fb6a8; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--paper); color: var(--ink);
+        font: 16px/1.5 "Avenir Next", "Nunito", "Segoe UI", system-ui, sans-serif; }
+      main { max-width: 620px; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 8px 8px 0 var(--accent); padding: 24px; background: var(--paper); }
+      .top { display: grid; grid-template-columns: 140px 1fr; gap: 20px; align-items: center; }
+      svg { width: 140px; height: 140px; border: 3px solid var(--ink); border-radius: 14px; background: #f3e3c8; }
+      h1 { margin: 0 0 4px; font-size: 30px; line-height: 1.1; }
+      .keeper { margin: 0; font-weight: 700; color: var(--accent); filter: brightness(.7); }
+      code { background: #f3e3c8; padding: 1px 6px; border-radius: 6px; }
+      a { color: var(--ink); font-weight: 700; }
+      .stamp { display: inline-block; border: 2px dashed var(--ink); border-radius: 10px; padding: 2px 10px; font-size: 13px; transform: rotate(-2deg); }
+      @media (max-width: 520px) { .top { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="top">
+        <svg viewBox="0 0 200 200" role="img" aria-label="Tidewater Library"><path d="M20 150 Q100 120 180 150 L180 200 L20 200Z" fill="#3fb6a8"/><g transform="translate(55 95) rotate(-12)"><rect x="0" y="0" width="90" height="38" rx="6" fill="#c98a55" stroke="#2c3557" stroke-width="4"/><rect x="12" y="-22" width="8" height="26" fill="#2c3557"/><circle cx="28" cy="19" r="7" fill="#fbf0dc" stroke="#2c3557" stroke-width="3"/><circle cx="52" cy="19" r="7" fill="#fbf0dc" stroke="#2c3557" stroke-width="3"/></g><g fill="#ef5b77" stroke="#2c3557" stroke-width="4"><ellipse cx="140" cy="88" rx="20" ry="18"/><path d="M124 100 q-8 22 -18 24 M134 104 q0 22 -6 30 M146 104 q4 22 12 28 M156 100 q12 18 22 18" fill="none" stroke-linecap="round"/></g><circle cx="134" cy="86" r="3" fill="#2c3557"/><circle cx="147" cy="86" r="3" fill="#2c3557"/></svg>
+        <div>
+          <span class="stamp">A neighbor island of Pic's Cove</span>
+          <h1>Tidewater Library</h1>
+          <p class="keeper">Kept by Oona the octopus</p>
+        </div>
+      </div>
+      <p>A library in a sunken ship. Oona lends books and shares one true ocean fact per visit.</p>
+      <p>This island is a small agentic website. Its agent card is <a href="agent-manifest.json"><code>agent-manifest.json</code></a>, and its agent network is <a href="tidewater_library.network.json"><code>tidewater_library.network.json</code></a>. Any agent on the open agentic web may visit, with its visitor's consent. Each visit runs in the visitor's own browser.</p>
+      <p>Things visitors ask:</p>
+      <ul><li>Hi Oona! Can I borrow a book about kelp?</li><li>What&#x27;s your favorite ocean fact?</li><li>Do you have a book about seals?</li></ul>
+      <p>Its most frequent visitor is <a href="../../">Pic the seal</a>, who swims over through the teal portal buoy at the mouth of his cove and brings home a borrowed book.</p>
+    </main>
+  </body>
+</html>

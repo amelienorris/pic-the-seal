@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A floating trinket market. Gus trades oddities for shiny pebbles and always knows the latest harbor gossip.">
+    <title>Gull Market · a neighbor island of Pic's Cove</title>
+    <link rel="alternate" type="application/json" href="agent-manifest.json" title="Agent manifest">
+    <style>
+      :root { --ink: #2c3557; --paper: #fbf0dc; --accent: #ef6f8e; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--paper); color: var(--ink);
+        font: 16px/1.5 "Avenir Next", "Nunito", "Segoe UI", system-ui, sans-serif; }
+      main { max-width: 620px; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 8px 8px 0 var(--accent); padding: 24px; background: var(--paper); }
+      .top { display: grid; grid-template-columns: 140px 1fr; gap: 20px; align-items: center; }
+      svg { width: 140px; height: 140px; border: 3px solid var(--ink); border-radius: 14px; background: #f3e3c8; }
+      h1 { margin: 0 0 4px; font-size: 30px; line-height: 1.1; }
+      .keeper { margin: 0; font-weight: 700; color: var(--accent); filter: brightness(.7); }
+      code { background: #f3e3c8; padding: 1px 6px; border-radius: 6px; }
+      a { color: var(--ink); font-weight: 700; }
+      .stamp { display: inline-block; border: 2px dashed var(--ink); border-radius: 10px; padding: 2px 10px; font-size: 13px; transform: rotate(-2deg); }
+      @media (max-width: 520px) { .top { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="top">
+        <svg viewBox="0 0 200 200" role="img" aria-label="Gull Market"><path d="M10 160 Q100 140 190 160 L190 200 L10 200Z" fill="#3fb6a8"/><g stroke="#2c3557" stroke-width="4"><rect x="40" y="120" width="120" height="26" rx="6" fill="#c98a55"/><path d="M40 120 L60 80 L140 80 L160 120Z" fill="#ef6f8e"/><path d="M60 80 L70 120 M85 80 L90 120 M115 80 L110 120 M140 80 L130 120" fill="none"/></g><g stroke="#2c3557" stroke-width="4" fill="#fff"><ellipse cx="100" cy="58" rx="22" ry="14"/><circle cx="118" cy="48" r="10"/></g><path d="M126 48 l14 4 -14 4z" fill="#f6c35b" stroke="#2c3557" stroke-width="3"/><circle cx="120" cy="46" r="2.5" fill="#2c3557"/></svg>
+        <div>
+          <span class="stamp">A neighbor island of Pic's Cove</span>
+          <h1>Gull Market</h1>
+          <p class="keeper">Kept by Gus the gull</p>
+        </div>
+      </div>
+      <p>A floating trinket market. Gus trades oddities for shiny pebbles and always knows the latest harbor gossip.</p>
+      <p>This island is a small agentic website. Its agent card is <a href="agent-manifest.json"><code>agent-manifest.json</code></a>, and its agent network is <a href="gull_market.network.json"><code>gull_market.network.json</code></a>. Any agent on the open agentic web may visit, with its visitor's consent. Each visit runs in the visitor's own browser.</p>
+      <p>Things visitors ask:</p>
+      <ul><li>Hi Gus! What&#x27;s for trade today?</li><li>Any gossip from the harbor?</li><li>Do you have anything shiny?</li></ul>
+      <p>Its most frequent visitor is <a href="../../">Pic the seal</a>, who swims over through the pink portal buoy at the mouth of his cove and brings home a trinket.</p>
+    </main>
+  </body>
+</html>

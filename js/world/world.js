@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { OrbitControls } from "../../vendor/three/OrbitControls.js";
 import * as C from "./cove.js";
 import { LOTS, buildDesign, lotY } from "./buildings.js";
+import { ISLANDS } from "./islands.js";
 
 /** Places Pic can go. Ids are what the agent's website_go_to_place tool takes. */
 export const PLACES = {
@@ -191,6 +192,8 @@ export class CoveWorld {
       this.buoys.push(b);
     });
 
+    this.buildIslands();
+
     // Stars, shown at night.
     const starGeo = new THREE.BufferGeometry();
     const starPos = [];
@@ -245,12 +248,110 @@ export class CoveWorld {
       const y = surfaceAt(p.x, p.z).y + (id === "lighthouse" ? 11 : id === "cypress_grove" ? 6 : 3.2);
       this.labels.set(id, { el: b, pos: new THREE.Vector3(p.x, y, p.z) });
     }
+    for (const [id, island] of Object.entries(ISLANDS)) {
+      const a = document.createElement("a");
+      a.className = "place-label island-label";
+      a.href = island.page;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = `${island.name} ↗`;
+      a.title = `${island.name} is another website, with its own agent. Open it in a new tab.`;
+      a.style.setProperty("--ink-island", island.ink);
+      this.labelLayer.append(a);
+      const x = [-24, 0, 24][island.buoy] ?? 0;
+      this.labels.set(`island:${id}`, { el: a, pos: new THREE.Vector3(x, 8.5, 96 + (island.buoy === 1 ? 8 : 0)) });
+    }
     const bubble = document.createElement("div");
     bubble.className = "pic-bubble";
     bubble.hidden = true;
     bubble.setAttribute("aria-live", "polite");
     this.labelLayer.append(bubble);
     this.bubble = { el: bubble, until: 0 };
+    // A thought cloud, for the "How Pic thinks" view: what the agent is doing right now.
+    const thought = document.createElement("div");
+    thought.className = "pic-thought";
+    thought.hidden = true;
+    thought.setAttribute("aria-hidden", "true");
+    this.labelLayer.append(thought);
+    this.thought = { el: thought, until: 0 };
+  }
+
+  /**
+   * Pic's neighbor islands, far out to sea beyond their portal buoys. They are other
+   * websites; these are only their silhouettes on the horizon.
+   */
+  buildIslands() {
+    const mk = (geo, color, k = 1.03) => C.outline(new THREE.Mesh(geo, C.mat(color)), k);
+    this.islandMeshes = new Map();
+    for (const island of Object.values(ISLANDS)) {
+      const g = new THREE.Group();
+      const mound = mk(new THREE.CylinderGeometry(7, 11, 3, C.seg(20)), "#f2d49b");
+      mound.position.y = 0.6;
+      g.add(mound);
+      const grass = mk(new THREE.SphereGeometry(6, C.seg(16), 8, 0, Math.PI * 2, 0, Math.PI / 2), "#7fb685");
+      grass.scale.y = 0.45;
+      grass.position.y = 2.1;
+      g.add(grass);
+      if (island.id === "tidewater_library") {
+        const hull = mk(new THREE.CylinderGeometry(2.4, 2.4, 9, 3), "#c98a55");
+        hull.rotation.z = Math.PI / 2;
+        hull.rotation.y = 0.3;
+        hull.position.set(0, 3.6, 0);
+        const mast = mk(new THREE.CylinderGeometry(0.25, 0.25, 6, 6), "#2c3557");
+        mast.position.set(0.5, 6.5, 0);
+        mast.rotation.z = -0.35;
+        g.add(hull, mast);
+      } else if (island.id === "gull_market") {
+        for (const [x, c] of [[-2.6, "#ef6f8e"], [0, "#f6c35b"], [2.6, "#3fb6a8"]]) {
+          const tent = mk(new THREE.ConeGeometry(1.6, 2.6, 4), c);
+          tent.position.set(x, 4.2, 0);
+          tent.rotation.y = Math.PI / 4;
+          g.add(tent);
+        }
+      } else {
+        const tower = mk(new THREE.CylinderGeometry(1.8, 2.2, 3.5, C.seg(14)), "#fbf0dc");
+        tower.position.y = 4.4;
+        const dome = mk(new THREE.SphereGeometry(1.9, C.seg(14), 8, 0, Math.PI * 2, 0, Math.PI / 2), "#2c3557");
+        dome.position.y = 6.1;
+        const scope = mk(new THREE.CylinderGeometry(0.35, 0.45, 3, 8), "#f2b84b");
+        scope.position.set(0.9, 7.2, 0);
+        scope.rotation.z = -0.8;
+        g.add(tower, dome, scope);
+      }
+      const x = [-24, 0, 24][island.buoy] ?? 0;
+      g.position.set(x, -0.4, 96 + (island.buoy === 1 ? 8 : 0));
+      g.rotation.y = Math.PI + x * 0.01;
+      g.scale.setScalar(1.05);
+      this.scene.add(g);
+      this.islandMeshes.set(island.id, g);
+    }
+  }
+
+  /** Glide the camera to a new view over about two seconds. */
+  glideCamera(position, target) {
+    if (this.reducedMotion) {
+      this.camera.position.copy(position);
+      this.controls.target.copy(target);
+      return;
+    }
+    this.camGlide = { t: 0, fromPos: this.camera.position.clone(), fromTarget: this.controls.target.clone(), position, target };
+  }
+
+  /** Look out to sea from behind the portal buoys, toward the islands. */
+  lookOutToSea() {
+    if (this.follow) return;
+    this.glideCamera(new THREE.Vector3(0, 30, -16), new THREE.Vector3(0, 0, 50));
+  }
+
+  /** Back to the usual view of the cove. */
+  lookAtCove() {
+    if (this.follow) return;
+    const pos = this.camera.position.clone(), target = this.controls.target.clone();
+    this.resetCamera();
+    const to = { position: this.camera.position.clone(), target: this.controls.target.clone() };
+    this.camera.position.copy(pos);
+    this.controls.target.copy(target);
+    this.glideCamera(to.position, to.target);
   }
 
   // ---------- Commands from the app ----------
@@ -275,6 +376,45 @@ export class CoveWorld {
     this.pic.mode = "move";
     this.pic.trick = null;
     return true;
+  }
+
+  /** Where a portal buoy floats, by index (0 teal, 1 pink, 2 mustard). */
+  buoyPosition(index) {
+    const b = this.buoys?.[index];
+    return b ? { x: b.position.x, z: b.position.z - 1.6 } : { x: PLACES.buoy_lookout.x, z: PLACES.buoy_lookout.z };
+  }
+
+  /**
+   * Swim to a portal buoy and dive through it: Pic is away until surface().
+   *
+   * :param index: Buoy index.
+   * :param name: Where he is going, for the status line.
+   * :param done: Called once he has dived through.
+   */
+  sailTo(index, name, done) {
+    const at = this.buoyPosition(index);
+    this.pic.atLot = null;
+    this.pic.awayName = name;
+    this.pic.target = {
+      x: at.x, z: at.z, placeId: "buoy_lookout", buoy: index,
+      done: () => {
+        this.pic.mode = "away";
+        this.pic.awayBuoy = index;
+        done?.();
+      },
+    };
+    this.pic.mode = "move";
+    this.pic.trick = null;
+  }
+
+  /** Pop back up through a portal buoy and swim to the lookout. */
+  surface(index) {
+    const at = this.buoyPosition(index);
+    if (this.pic.mode === "away") this.pic.pos.set(at.x, surfaceAt(at.x, at.z).y, at.z);
+    this.pic.awayBuoy = null;
+    this.pic.mode = "idle";
+    this.pic.target = null;
+    this.goTo("buoy_lookout");
   }
 
   /** Teleport, used when restoring state. */
@@ -313,6 +453,50 @@ export class CoveWorld {
     this.bubble.el.textContent = text;
     this.bubble.el.hidden = false;
     this.bubble.until = this.clock.getElapsed() + seconds;
+  }
+
+  /** Show a thought cloud above Pic (the agent's current step). Empty text hides it. */
+  think(text, seconds = 6) {
+    if (!this.thought) return;
+    if (!text) {
+      this.thought.el.hidden = true;
+      return;
+    }
+    this.thought.el.textContent = text;
+    this.thought.el.hidden = false;
+    this.thought.until = this.clock.getElapsed() + seconds;
+  }
+
+  /**
+   * Mark where Pic has decided to go with a pulsing ring on the ground, until he arrives.
+   *
+   * :param x: World x, or null to clear the mark.
+   * :param z: World z.
+   * :param ink: Ring color.
+   */
+  markTarget(x, z, ink = "#ef5b77") {
+    if (!this.targetRing) {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(1.3, 1.75, C.seg(40)), new THREE.MeshBasicMaterial({ color: ink, transparent: true, opacity: 0.85, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2;
+      ring.renderOrder = 2;
+      this.scene.add(ring);
+      this.targetRing = ring;
+    }
+    const ring = this.targetRing;
+    if (x === null || x === undefined) {
+      ring.visible = false;
+      return;
+    }
+    ring.material.color.set(ink);
+    ring.position.set(x, surfaceAt(x, z).y + 0.08, z);
+    ring.visible = true;
+    ring.userData.bornAt = this.clock.getElapsed();
+  }
+
+  /** Mark a place id or a building lot id. */
+  markPlace(id, ink) {
+    const p = PLACES[id] || LOTS[id];
+    if (p) this.markTarget(p.x, p.z, ink);
   }
 
   /**
@@ -377,7 +561,9 @@ export class CoveWorld {
     const here = PLACES[p.placeId]?.name || "the cove";
     const swim = surfaceAt(p.pos.x, p.pos.z).swim;
     let doing;
-    if (p.mode === "move") doing = p.target.lotId ? `heading to the ${LOTS[p.target.lotId].name.toLowerCase()} to build` : `${swim ? "swimming" : "galumphing"} to the ${PLACES[p.target.placeId].name.toLowerCase()}`;
+    if (p.mode === "away") doing = `away visiting ${p.awayName || "a neighbor island"}`;
+    else if (p.mode === "move" && p.target.buoy !== undefined) doing = `swimming out to the portal buoy for ${p.awayName || "a trip"}`;
+    else if (p.mode === "move") doing = p.target.lotId ? `heading to the ${LOTS[p.target.lotId].name.toLowerCase()} to build` : `${swim ? "swimming" : "galumphing"} to the ${PLACES[p.target.placeId].name.toLowerCase()}`;
     else if (p.mode === "build") doing = "building something";
     else if (p.mode === "nap") doing = `napping at the ${here.toLowerCase()}`;
     else if (p.mode === "trick") doing = `doing a ${p.trick}`;
@@ -429,11 +615,28 @@ export class CoveWorld {
     for (const b of this.buoys) {
       b.position.y = Math.sin(t * 1.3 + b.userData.phase) * 0.15;
       b.rotation.z = Math.sin(t * 1.1 + b.userData.phase) * 0.08;
-      const sc = 1 + Math.sin(t * 2 + b.userData.phase) * 0.08;
+      const away = this.pic.mode === "away" && this.pic.awayBuoy === this.buoys.indexOf(b);
+      const sc = away ? 1.35 + Math.sin(t * 5) * 0.2 : 1 + Math.sin(t * 2 + b.userData.phase) * 0.08;
       b.userData.ring.scale.set(sc, sc, 1);
     }
     this.updatePic(dt, t);
     this.growBuildings(dt);
+    if (this.targetRing?.visible) {
+      const age = t - this.targetRing.userData.bornAt;
+      const k = 1 + Math.sin(t * 4) * 0.12;
+      this.targetRing.scale.set(k, k, k);
+      // Hide once Pic stands on it, or after a while.
+      const d = Math.hypot(this.pic.pos.x - this.targetRing.position.x, this.pic.pos.z - this.targetRing.position.z);
+      if (age > 40 || (age > 1 && d < 1.2 && this.pic.mode !== "move")) this.targetRing.visible = false;
+    }
+    if (this.camGlide) {
+      const g = this.camGlide;
+      g.t = Math.min(1, g.t + dt / 2.2);
+      const k = g.t * g.t * (3 - 2 * g.t);
+      this.camera.position.lerpVectors(g.fromPos, g.position, k);
+      this.controls.target.lerpVectors(g.fromTarget, g.target, k);
+      if (g.t >= 1) this.camGlide = null;
+    }
     if (this.follow) {
       const want = this.pic.pos.clone().add(new THREE.Vector3(0, 1.5, 0));
       const delta = want.clone().sub(this.controls.target).multiplyScalar(0.08);
@@ -449,6 +652,8 @@ export class CoveWorld {
   updatePic(dt, t) {
     const p = this.pic;
     const { root, parts } = this.picModel;
+    root.visible = p.mode !== "away";
+    if (p.mode === "away") return;
     const surf = surfaceAt(p.pos.x, p.pos.z);
 
     if (p.mode === "move" && p.target) {
@@ -466,7 +671,8 @@ export class CoveWorld {
         if (arrived.lotId) {
           p.heading = Math.atan2(LOTS[arrived.lotId].x - p.pos.x, LOTS[arrived.lotId].z - p.pos.z);
           arrived.done?.();
-        } else this.opts.onArrive?.(p.placeId);
+        } else if (arrived.done) arrived.done();
+        else this.opts.onArrive?.(p.placeId);
       } else {
         const step = Math.min(dist, speed * dt);
         p.pos.x += (dx / dist) * step;
@@ -597,6 +803,15 @@ export class CoveWorld {
       if (t > b.until) b.el.hidden = true;
       v.copy(this.pic.pos).add(new THREE.Vector3(0, 3.6, 0)).project(this.camera);
       b.el.style.transform = `translate(-50%, -100%) translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px)`;
+    }
+    const th = this.thought;
+    if (th && !th.el.hidden) {
+      if (t > th.until) th.el.hidden = true;
+      // Above and to the left of the speech bubble, so both fit.
+      v.copy(this.pic.pos).add(new THREE.Vector3(0, 3.6, 0)).project(this.camera);
+      const lift = b.el.hidden ? 0 : b.el.offsetHeight + 14;
+      const x = Math.max(((v.x + 1) / 2) * w - 18, th.el.offsetWidth + 8);
+      th.el.style.transform = `translate(-100%, -100%) translate(${x}px, ${Math.max(((1 - v.y) / 2) * h - lift, th.el.offsetHeight + 8)}px)`;
     }
   }
 

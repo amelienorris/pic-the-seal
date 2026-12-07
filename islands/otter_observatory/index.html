@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A telescope on a rocky stack. Orla shows visitors real things in tonight&#x27;s sky and hands out star stickers.">
+    <title>Otter Observatory · a neighbor island of Pic's Cove</title>
+    <link rel="alternate" type="application/json" href="agent-manifest.json" title="Agent manifest">
+    <style>
+      :root { --ink: #2c3557; --paper: #fbf0dc; --accent: #f2b84b; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--paper); color: var(--ink);
+        font: 16px/1.5 "Avenir Next", "Nunito", "Segoe UI", system-ui, sans-serif; }
+      main { max-width: 620px; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 8px 8px 0 var(--accent); padding: 24px; background: var(--paper); }
+      .top { display: grid; grid-template-columns: 140px 1fr; gap: 20px; align-items: center; }
+      svg { width: 140px; height: 140px; border: 3px solid var(--ink); border-radius: 14px; background: #f3e3c8; }
+      h1 { margin: 0 0 4px; font-size: 30px; line-height: 1.1; }
+      .keeper { margin: 0; font-weight: 700; color: var(--accent); filter: brightness(.7); }
+      code { background: #f3e3c8; padding: 1px 6px; border-radius: 6px; }
+      a { color: var(--ink); font-weight: 700; }
+      .stamp { display: inline-block; border: 2px dashed var(--ink); border-radius: 10px; padding: 2px 10px; font-size: 13px; transform: rotate(-2deg); }
+      @media (max-width: 520px) { .top { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="top">
+        <svg viewBox="0 0 200 200" role="img" aria-label="Otter Observatory"><rect width="200" height="200" fill="#2c3557"/><g fill="#f6c35b"><circle cx="30" cy="30" r="3"/><circle cx="160" cy="24" r="4"/><circle cx="120" cy="50" r="2.5"/><circle cx="60" cy="60" r="2"/><circle cx="178" cy="70" r="2.5"/></g><path d="M10 170 Q100 150 190 170 L190 200 L10 200Z" fill="#3fb6a8"/><path d="M60 170 L70 110 L130 110 L140 170Z" fill="#8a7f86" stroke="#fbf0dc" stroke-width="4"/><path d="M78 110 a22 22 0 0 1 44 0Z" fill="#fbf0dc" stroke="#fbf0dc" stroke-width="2"/><rect x="104" y="72" width="44" height="12" rx="6" transform="rotate(-30 104 84)" fill="#f2b84b" stroke="#fbf0dc" stroke-width="3"/></svg>
+        <div>
+          <span class="stamp">A neighbor island of Pic's Cove</span>
+          <h1>Otter Observatory</h1>
+          <p class="keeper">Kept by Orla the sea otter</p>
+        </div>
+      </div>
+      <p>A telescope on a rocky stack. Orla shows visitors real things in tonight&#x27;s sky and hands out star stickers.</p>
+      <p>This island is a small agentic website. Its agent card is <a href="agent-manifest.json"><code>agent-manifest.json</code></a>, and its agent network is <a href="otter_observatory.network.json"><code>otter_observatory.network.json</code></a>. Any agent on the open agentic web may visit, with its visitor's consent. Each visit runs in the visitor's own browser.</p>
+      <p>Things visitors ask:</p>
+      <ul><li>Hi Orla! What can I see in the sky tonight?</li><li>Why does the Moon look different every night?</li><li>Can I have a star sticker?</li></ul>
+      <p>Its most frequent visitor is <a href="../../">Pic the seal</a>, who swims over through the mustard portal buoy at the mouth of his cove and brings home a star sticker.</p>
+    </main>
+  </body>
+</html>

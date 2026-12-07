@@ -27,6 +27,7 @@
       <button id="btn-fish" type="button">Toss a fish</button>
       <button id="btn-free" type="button">Give Pic free time</button>
       <button id="btn-journal" type="button">Journal &amp; buildings</button>
+      <button id="btn-mind" type="button" aria-controls="mind" aria-expanded="false">How Pic thinks</button>
       <button id="btn-follow" type="button" aria-pressed="false">Follow Pic</button>
       <button id="btn-chat" type="button" aria-controls="assistant" aria-expanded="false">Talk to Pic</button>
     </nav>
@@ -46,6 +47,19 @@
         </div>
         <div data-ns-slot="settings"></div>
       </div>
+    </aside>
+
+    <aside id="mind" class="mind card" aria-labelledby="mind-heading">
+      <div class="assistant-top">
+        <h2 id="mind-heading">How Pic thinks</h2>
+        <button type="button" class="icon" data-close aria-label="Close how Pic thinks">×</button>
+      </div>
+      <p class="mind-intro">Pic decides things two ways. <b>Instinct</b> is a few small habits this page runs by itself. <b>Thinking</b> happens when you chat or give him free time: an AI model plans, then uses Pic's tools one step at a time. You can watch each step here, live. It all happens in your browser.</p>
+      <h3>Thinking</h3>
+      <ol class="mind-list" aria-live="polite"></ol>
+      <p class="mind-empty hint">Nothing yet. Say hi to Pic, or press “Give Pic free time”, and his thoughts show up here.</p>
+      <h3>Instinct</h3>
+      <ol class="instinct-list"></ol>
     </aside>
 
     <dialog id="fish-dialog" class="card" aria-labelledby="fish-title">

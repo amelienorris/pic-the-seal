@@ -72,6 +72,8 @@ button.small { font-size: 13px; padding: 3px 10px; min-height: 30px; }
   background: var(--paper);
 }
 .place-label:hover, .place-label.here { opacity: 1; background: var(--mustard); }
+a.place-label { display: inline-block; border: 1.5px solid var(--ink); border-radius: 999px; color: var(--ink); text-decoration: none; line-height: 20px; }
+.island-label { box-shadow: 2px 2px 0 var(--ink-island, var(--pink)); opacity: .92; }
 .pic-bubble {
   position: absolute; left: 0; top: 0; max-width: 220px; padding: 6px 11px; font-size: 14px; font-weight: 600;
   background: #fff; border: 2px solid var(--ink); border-radius: 14px; box-shadow: 3px 3px 0 var(--teal);
@@ -80,6 +82,45 @@ button.small { font-size: 13px; padding: 3px 10px; min-height: 30px; }
   content: ""; position: absolute; left: 50%; bottom: -9px; width: 12px; height: 12px; background: #fff;
   border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: translateX(-50%) rotate(45deg);
 }
+
+/* Pic's thought cloud: puffy, dashed, in teal ink, so it never reads as speech. */
+.pic-thought {
+  position: absolute; left: 0; top: 0; max-width: 190px; padding: 5px 11px; font-size: 13px; font-style: italic;
+  color: var(--teal); background: #f2fbf8; border: 2px dashed var(--teal); border-radius: 22px;
+}
+.pic-thought::before, .pic-thought::after {
+  content: ""; position: absolute; border: 2px dashed var(--teal); background: #f2fbf8; border-radius: 50%;
+}
+.pic-thought::before { width: 10px; height: 10px; right: -6px; bottom: -10px; }
+.pic-thought::after { width: 6px; height: 6px; right: -14px; bottom: -18px; }
+
+/* How Pic thinks */
+.mind {
+  position: fixed; left: 12px; top: 232px; bottom: 70px; width: 340px; padding: 12px 14px;
+  display: none; flex-direction: column; overflow: auto; box-shadow: 4px 4px 0 var(--teal);
+}
+.mind.open { display: flex; }
+.mind-intro { font-size: 13px; margin: 6px 0 2px; }
+.mind h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-top: 12px; }
+.mind-list, .instinct-list { list-style: none; padding: 0; margin: 6px 0 0; }
+.mind-turn { border-top: 2px solid var(--ink); padding-top: 8px; margin-top: 8px; }
+.mind-turn:first-child { border-top: 0; margin-top: 0; }
+.mind-ask { font-weight: 700; font-size: 14px; margin: 0 0 6px; }
+.mind-steps { list-style: none; padding: 0 0 0 4px; margin: 0; border-left: 3px solid var(--mustard); }
+.mind-step { display: grid; grid-template-columns: 26px 1fr; gap: 4px; font-size: 13px; padding: 3px 0 3px 6px; }
+.mind-step p { margin: 0; }
+.mind-step.think .mind-text { color: var(--muted); font-style: italic; }
+.mind-step.net .mind-text { color: var(--teal); }
+.mind-icon { font-size: 15px; line-height: 1.3; }
+.mind-result { font-size: 12px; }
+.mind-result.ok { color: #2f7a4a; }
+.mind-result.bad, .mind-text.bad, .mind-done.bad { color: #b8324e; }
+.mind-done { font-size: 12px; font-weight: 700; margin: 6px 0 0; }
+.mind details { font-size: 11px; }
+.mind details summary { cursor: pointer; color: var(--muted); }
+.mind details code { display: block; white-space: pre-wrap; word-break: break-word; background: var(--paper-2); padding: 4px 6px; border-radius: 6px; max-height: 140px; overflow: auto; }
+.instinct-list li { font-size: 12px; padding: 2px 0; }
+.instinct-list time { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 4px; }
 
 /* Chat panel */
 .assistant {
@@ -139,6 +180,7 @@ dialog input[type="text"], dialog input:not([type]) {
 
 @media (max-width: 900px) {
   #btn-chat { display: inline-block; }
+  .mind { top: auto; height: 62vh; bottom: 12px; right: 12px; width: auto; z-index: 3; }
   .assistant { top: auto; height: 78vh; }
 }
 @media (max-width: 600px) {

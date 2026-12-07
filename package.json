@@ -8,7 +8,9 @@
     "test": "node --import ./tests/three-hook.mjs --test \"tests/*.test.mjs\"",
     "serve": "node tools/agentify/scripts/serve_site.mjs . --port 8080",
     "dev:ollama": "node tools/dev/check_ollama.mjs",
-    "dev:fake-model": "node tools/dev/fake_ollama.mjs"
+    "dev:fake-model": "node tools/dev/fake_ollama.mjs",
+    "build:islands": "node tools/islands/build_islands.mjs",
+    "dev": "node tools/dev/serve_dev.mjs"
   },
   "engines": {
     "node": ">=22"

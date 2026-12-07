@@ -44,6 +44,13 @@ export class AssistantMount {
         ...local,
       });
       AssistantMount.engine = booted.engine;
+      // "How Pic thinks" follows the runtime's trace of model steps and tool calls.
+      try {
+        const { App } = await import("./js/app.js");
+        App.page.attachBrain(booted.trace);
+      } catch (error) {
+        console.warn("How Pic thinks is not available", error);
+      }
       const engine = booted.engine;
       const needsKey = !engine.mockLLM && !engine.publisherFundedLLM && (!engine.byokKey || engine.byokKey === "demo");
       status.textContent = local.model

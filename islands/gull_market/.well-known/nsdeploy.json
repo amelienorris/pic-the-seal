@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "gull_market",
+      "front_man": "gus",
+      "aliases": [
+        "gull_market",
+        "gus"
+      ],
+      "url": "gull_market"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

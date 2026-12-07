@@ -9,6 +9,7 @@
 import { App } from "./js/app.js";
 import { PLACES, TRICKS } from "./js/world/world.js";
 import { LOTS, INKS, SHAPES, LIMITS } from "./js/world/buildings.js";
+import { ISLANDS } from "./js/world/islands.js";
 
 const vec3 = (description, min, max) => ({
   type: "array",
@@ -27,6 +28,8 @@ class SiteActions {
     actions.register(SiteActions.writeJournal());
     actions.register(SiteActions.build());
     actions.register(SiteActions.removeBuilding());
+    actions.register(SiteActions.setSail());
+    actions.register(SiteActions.comeHome());
   }
 
   static readState() {
@@ -146,6 +149,42 @@ class SiteActions {
         },
       },
       execute: (args) => App.page.build(args),
+    };
+  }
+
+  static setSail() {
+    return {
+      name: "set_sail",
+      description: "Step 1 of a trip to a neighbor island (another agentic website with its own agent). Pic swims to that island's portal buoy and dives through. Then ask the island's partner tool one short question, then call website_come_home. Returns ok false if Pic is already away or too sleepy.",
+      effect: "write",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["island"],
+        properties: {
+          island: { type: "string", enum: Object.keys(ISLANDS), description: "Island id from website_get_cove_state." },
+        },
+      },
+      execute: (args) => App.page.setSail(args.island),
+    };
+  }
+
+  static comeHome() {
+    return {
+      name: "come_home",
+      description: "Last step of a trip. Pic surfaces at the portal buoy and swims home. Give the souvenir from the island reply's SOUVENIR: line (leave it out if the visit did not happen), and a short story of the visit in Pic's voice, based only on the island's reply. The story is saved in Pic's journal.",
+      effect: "write",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["island"],
+        properties: {
+          island: { type: "string", enum: Object.keys(ISLANDS), description: "The island Pic is visiting." },
+          souvenir: { type: "string", maxLength: 30, description: "The souvenir the island gave, as named on its SOUVENIR: line." },
+          story: { type: "string", maxLength: 400, description: "1 or 2 sentences, first person, as Pic: what happened on the visit." },
+        },
+      },
+      execute: (args) => App.page.comeHome(args.island, args.souvenir, args.story),
     };
   }
 
