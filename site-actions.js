@@ -172,7 +172,7 @@ class SiteActions {
   static comeHome() {
     return {
       name: "come_home",
-      description: "Last step of a trip. Pic surfaces at the portal buoy and swims home. Give the souvenir from the island reply's SOUVENIR: line (leave it out if the visit did not happen), and a short story of the visit in Pic's voice, based only on the island's reply. The story is saved in Pic's journal.",
+      description: "Last step of a trip. Pic surfaces at the portal buoy and swims home. Give the souvenir from the island reply's SOUVENIR: line (leave it out if the visit did not happen), and a short story of the visit in Pic's voice, based only on the island's reply. The story is saved in Pic's journal, so the trip needs no website_write_journal.",
       effect: "write",
       inputSchema: {
         type: "object",

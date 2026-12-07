@@ -34,7 +34,7 @@ const RETRYABLE = /HTTP 5\d\d|HTTP 429|upstream|overloaded|timeout|rate/i;
 /** Free-time nudges, picked by the hour so runs vary. Pic still decides for himself. */
 export const NUDGES = [
   "You have some free time and nobody is watching. Decide for yourself what you'd like to do, based on your mood and favorite things. Then write a short journal entry about it.",
-  "Free time! If you feel curious, maybe visit one of your neighbor islands. Or do whatever you like best right now. Write a short journal entry afterwards.",
+  "Free time! If you feel curious, maybe visit one of your neighbor islands. Or do whatever you like best right now. Write a short journal entry afterwards, unless you went on a trip: a trip writes its own.",
   "You have the cove to yourself for a while. Maybe build something new, or improve the cove. It's up to you. Write a short journal entry afterwards.",
   "Quiet time in the cove. Wander somewhere, do what a seal does, and write a short journal entry about what you noticed.",
 ];
