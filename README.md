@@ -20,7 +20,7 @@ It is an open agentic website as defined by the
 | Interface for people | the 3D cove (`index.html`, `js/`) and the **Talk to Pic** chat |
 | LLM and key settings (BYOK) | the chat's **AI model settings** panel |
 | Agents act on the website | `site-actions.js`: `website_*` tools that move Pic, do tricks, feed him, write his journal and build |
-| Callable by other agentic sites | network URL: `<site>/pic_the_seal` |
+| Callable by other agentic sites | network URL: `<site>/pic_the_seal`; its bridge shares one read action, `get_pic_news` (`bridge/bridge-actions.js`) |
 | Calls other agentic sites | three neighbor islands in `islands/`, each its own small agent site |
 
 Discovery files written by the build: `agent-mcp.json`, `.well-known/nsdeploy.json`,
@@ -55,6 +55,13 @@ Discovery files written by the build: `agent-mcp.json`, `.well-known/nsdeploy.js
   islands, with routes that turn bold once Pic has swum them, and a card for each site read
   live from its public `agent-manifest.json`. Visitors can chart any other site that
   publishes an agent card. Pic never contacts those.
+- **Ask Pic from other sites:** any agentic site can list `https://amelienorris.github.io/pic-the-seal/pic_the_seal`
+  as a partner. Its visitors can then ask Pic how he's doing. Pic's bridge shares one read action,
+  `get_pic_news`: his mood, newest journal entries, buildings and island trips from his shared
+  story. Other sites can't move him or build, and no visitor's own cove or words are shared.
+- **Look:** the chat, buttons and panels use a "harbor notebook" style, with rubber-stamp
+  buttons, a ruled chat page and postcard dialogs, set in Bricolage Grotesque (`vendor/fonts/`, OFL).
+  The audit and plan are in `design-plans/`.
 - **Memory:** each visitor's cove is saved in their browser. `state/pic_state.json` is Pic's
   shared story, which everyone starts from. The brain job updates it.
 - **Brain job (lives while you're away):** `.github/workflows/pic-brain.yml` runs every six
