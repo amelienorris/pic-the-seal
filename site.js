@@ -185,6 +185,7 @@ export class AssistantMount {
       try {
         const { App } = await import("./js/app.js");
         App.page.attachBrain(booted.trace);
+        AssistantMount.useVisitorName(booted.engine, App.page);
       } catch (error) {
         console.warn("How Pic thinks is not available", error);
       }
@@ -280,6 +281,24 @@ export class AssistantMount {
       ? `AI model: ${local.model} in Ollama on this computer. No key needed. To use a cloud provider and key instead, open the page without ?llm=ollama.`
       : "AI model: set by Pic's brain job.";
     slot.after(note);
+  }
+
+  /**
+   * When the visitor has named Pic, tell the chat agent, so he introduces himself and
+   * talks about himself by that name. Reads the name on every turn, so a rename applies
+   * to the next message. Only this page's own agent spec changes, not the shared file.
+   */
+  static useVisitorName(engine, page) {
+    const network = engine?.top?.network;
+    if (!network?.getAgentSpec) return;
+    const front = network.findFrontMan();
+    const original = network.getAgentSpec.bind(network);
+    network.getAgentSpec = (name) => {
+      const spec = original(name);
+      if (name !== front || !spec || !page.state.name) return spec;
+      const n = page.state.name;
+      return { ...spec, instructions: `${spec.instructions || ""}\n\nThis visitor named you ${n}. Call yourself ${n}, never Pic, when you talk with them (for example "Hi, I'm ${n}"). Everything else about you stays the same.` };
+    };
   }
 
   static greet() {
