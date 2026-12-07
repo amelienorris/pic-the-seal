@@ -1,0 +1,40 @@
+# Pic's free chat: a Cloudflare Worker that lets visitors with no AI key talk to Pic,
+# paid for with Amelie's Otari key, inside hard limits. See free-chat/README.md.
+name = "pic-free-chat"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# The spend and visitor counters live in one Durable Object, so every request sees the
+# same totals. SQLite-backed Durable Objects are on Cloudflare's free plan.
+[[durable_objects.bindings]]
+name = "ALLOWANCE"
+class_name = "Allowance"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Allowance"]
+
+[vars]
+# Pages that may use the free chat. Others are refused.
+ALLOWED_ORIGINS = "https://amelienorris.github.io,http://localhost:8080,http://127.0.0.1:8080"
+# The only model the free chat uses, whatever the page asks for.
+MODEL = "openai/gpt-oss-120b"
+UPSTREAM_URL = "https://api.otari.ai/api/v1"
+# The most the site spends, in US dollars. The Worker stops at these.
+DAILY_BUDGET_USD = "1"
+MONTHLY_BUDGET_USD = "10"
+# Per visitor (by IP address, hashed). One chat turn is usually 2 to 6 model calls.
+VISITOR_CALLS_PER_DAY = "60"
+VISITOR_CALLS_PER_MINUTE = "12"
+# The longest answer one model call may give.
+MAX_OUTPUT_TOKENS = "2048"
+# Prices used to estimate spend, US dollars per million tokens. Set these a little ABOVE
+# what Otari charges for MODEL, so the estimate runs high and the Worker stops early.
+PRICE_INPUT_PER_M = "0.25"
+PRICE_OUTPUT_PER_M = "1.00"
+# Set to "1" to switch the free chat off at once (visitors with their own key are not affected).
+FREE_CHAT_OFF = "0"
+
+# Secrets, set with `npx wrangler secret put <NAME>` (never in this file):
+#   OTARI_KEY     the Otari key the free chat spends. Give it its own spending limit on otari.ai.
+#   VISITOR_SALT  any long random string. Visitors' IP addresses are hashed with it and never stored.
