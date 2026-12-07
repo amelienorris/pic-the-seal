@@ -40,6 +40,11 @@ export class Explain {
    */
   constructor(islands = new Map()) {
     this.islands = islands;
+    this.islandNames = new Map([...islands.values()].filter((i) => i.id).map((i) => [i.id, i.name]));
+  }
+
+  islandName(id) {
+    return this.islandNames.get(id) || nice(id);
   }
 
   /** What Pic decided to do, from a tool call. */
@@ -54,8 +59,8 @@ export class Explain {
       case "website_write_journal": return `Wrote in the journal: "${clip(args.text, 90)}"`;
       case "website_build": return `Designed "${clip(args.name, 40)}" (${Array.isArray(args.parts) ? args.parts.length : "?"} parts) for the ${nice(args.lot)}.`;
       case "website_remove_building": return "Decided to take a building down.";
-      case "website_set_sail": return `Set sail for ${nice(args.island)}.`;
-      case "website_come_home": return `Swam home from ${nice(args.island)}${args.souvenir ? ` with a souvenir: ${clip(args.souvenir, 40)}` : ""}.`;
+      case "website_set_sail": return `Set sail for ${this.islandName(args.island)}.`;
+      case "website_come_home": return `Swam home from ${this.islandName(args.island)}${args.souvenir ? ` with a souvenir: ${clip(args.souvenir, 40)}` : ""}.`;
       case "website_get_atlas": return "Checked his atlas of the agentic web.";
       default: return `Used ${nice(name)}.`;
     }
@@ -134,6 +139,32 @@ export class Mind {
       }
     });
     this.panel.querySelector(".mind-empty")?.removeAttribute("hidden");
+  }
+
+  /**
+   * What Pic did the last time he had free time on his own (from the brain job, in the
+   * shared state). Lines are plain text written by tools/brain/run.mjs.
+   */
+  showLastRun(run) {
+    const box = this.panel.querySelector(".mind-away");
+    if (!box || !run || !Array.isArray(run.steps)) return;
+    box.textContent = "";
+    const h = document.createElement("h3");
+    h.textContent = "While nobody was watching";
+    const when = document.createElement("p");
+    when.className = "hint";
+    const at = new Date(run.at);
+    when.textContent = `Pic's brain job gave him free time ${Number.isNaN(at.getTime()) ? "recently" : at.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}${run.model ? `, thinking with ${clip(run.model, 40)}` : ""}. What he did:`;
+    const ol = document.createElement("ol");
+    ol.className = "mind-steps";
+    for (const step of run.steps.slice(0, 16)) {
+      const li = document.createElement("li");
+      li.className = "mind-step act";
+      li.textContent = clip(step, 200);
+      ol.append(li);
+    }
+    box.append(h, when, ol);
+    box.hidden = false;
   }
 
   /** A habit the page acted on, with its reason. */

@@ -24,6 +24,12 @@ export class AssistantMount {
   static localModelSetup() {
     const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
     const params = new URLSearchParams(location.search);
+    // Pic's brain job (tools/brain/run.mjs) drives a headless browser on its own runner
+    // and hands over its model settings before any page script runs. Never on a real host.
+    const brain = loopback && params.get("llm") === "brain" ? globalThis.__PIC_BRAIN__ : null;
+    if (brain && typeof brain.key === "string" && typeof brain.router === "string") {
+      return { byokKey: brain.key, router: brain.router, model: typeof brain.model === "string" ? brain.model : undefined };
+    }
     if (!loopback || params.get("llm") !== "ollama") {
       return {};
     }
@@ -53,7 +59,9 @@ export class AssistantMount {
       }
       const engine = booted.engine;
       const needsKey = !engine.mockLLM && !engine.publisherFundedLLM && (!engine.byokKey || engine.byokKey === "demo");
-      status.textContent = local.model
+      status.textContent = local.byokKey && local.byokKey !== "ollama"
+        ? "Brain job mode: Pic is having free time on his own."
+        : local.model
         ? `Local test mode: Pic thinks with ${local.model} in Ollama on this computer. Replies can be slow.`
         : needsKey
           ? "To chat with Pic, add your AI provider key in AI model settings below. You can still watch him, toss him fish and read his journal without one."

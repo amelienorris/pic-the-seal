@@ -208,3 +208,4 @@ dialog input[type="text"], dialog input:not([type]) {
 @media (prefers-reduced-motion: reduce) {
   .mood-fill { transition: none; }
 }
+.mind-away .mind-step { display: block; padding-left: 8px; }

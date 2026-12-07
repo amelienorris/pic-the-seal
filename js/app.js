@@ -100,6 +100,7 @@ export class PicPage {
       const res = await fetch(new URL("../state/pic_state.json", import.meta.url), { cache: "no-cache" });
       if (!res.ok) return;
       const canon = await res.json();
+      if (canon.last_run) this.mind?.showLastRun(canon.last_run);
       if (!canon.updated_at || canon.updated_at === this.state.canon_updated_at) return;
       const knownJournal = new Set(this.state.journal.map((j) => j.id));
       for (const j of canon.journal || []) if (!knownJournal.has(j.id)) this.state.journal.push({ ...j, by: "canon" });
@@ -113,6 +114,20 @@ export class PicPage {
         this.state.buildings.push(rec);
         this.world.addBuilding(rec, false);
       }
+      // A building the brain job took down leaves every visitor's cove too.
+      if (Array.isArray(canon.buildings)) {
+        const canonIds = new Set(canon.buildings.map((b) => b.id));
+        for (const b of [...this.state.buildings]) {
+          if (b.by === "canon" && !canonIds.has(b.id)) {
+            this.state.buildings.splice(this.state.buildings.indexOf(b), 1);
+            this.world.removeBuilding(b.id);
+          }
+        }
+      }
+      const knownTrips = new Set(this.state.trips.map((t) => t.id));
+      for (const t of canon.trips || []) if (!knownTrips.has(t.id) && ISLANDS[t.island]) this.state.trips.push({ ...t, by: "canon" });
+      this.state.trips.sort((a, b) => a.at.localeCompare(b.at));
+      this.state.trips = this.state.trips.slice(-MAX_TRIPS);
       if (!this.state.canon_updated_at && canon.mood) this.state.mood = { ...this.state.mood, ...canon.mood };
       this.state.canon_updated_at = canon.updated_at;
       this.changed();
