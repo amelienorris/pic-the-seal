@@ -2,6 +2,7 @@
 // the journal and buildings list, the camera and the chat panel.
 import { ISLANDS } from "./world/islands.js";
 import { makeCoveCode, readCoveCode } from "./cove-code.js";
+import { NameLabels } from "./naming.js";
 import { STAGES, stageOf, activeInterests } from "./interests.js";
 import { drawingSvg } from "./sketch.js";
 
@@ -80,6 +81,10 @@ export class Hud {
 
   /** Show the visitor's name for Pic in the title. */
   renderName() {
+    // Every "Pic" on the page, including the chat panel, follows the visitor's name.
+    if (!this.labels) this.labels = new NameLabels(document.body, () => this.page.name);
+    else if (this.labels.lastName !== this.page.name) this.labels.refresh();
+    this.labels.lastName = this.page.name;
     const title = this.page.state.name ? `${this.page.state.name}'s Cove` : "Pic's Cove";
     const h1 = document.querySelector(".hud h1");
     if (h1 && h1.textContent !== title) {
