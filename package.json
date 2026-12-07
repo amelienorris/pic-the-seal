@@ -6,7 +6,11 @@
   "scripts": {
     "build:network": "node tools/agentify/scripts/build_network.mjs pic_the_seal.hocon --manifest agent-manifest.json",
     "test": "node --import ./tests/three-hook.mjs --test \"tests/*.test.mjs\"",
-    "serve": "node tools/agentify/scripts/serve_site.mjs . --port 8080"
+    "serve": "node tools/agentify/scripts/serve_site.mjs . --port 8080",
+    "dev:ollama": "node tools/dev/check_ollama.mjs",
+    "dev:fake-model": "node tools/dev/fake_ollama.mjs"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  }
 }

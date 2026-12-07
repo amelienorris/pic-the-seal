@@ -9,21 +9,48 @@ export class AssistantMount {
   /** Pic's first chat message once the visitor has a key. */
   static GREETING = "Arf! I'm Pic. Ask me anything about my cove, send me somewhere, toss me a fish, or ask me to build something. I love building.";
 
+  /** Ollama's OpenAI-compatible address on this computer. Fixed, so a link cannot pick it. */
+  static OLLAMA_URL = "http://127.0.0.1:11434/v1";
+  static OLLAMA_DEFAULT_MODEL = "gemma4:e4b";
+
+  /**
+   * Local development only: open http://localhost:8080/?llm=ollama (optionally
+   * &ollama_model=qwen3:8b) to run Pic on a model in Ollama on this computer, with no key.
+   * Works only when the site itself is served from this computer, and never changes the
+   * visitor's saved settings. On any other host this returns {}.
+   *
+   * :return: Extra boot options, or {}.
+   */
+  static localModelSetup() {
+    const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+    const params = new URLSearchParams(location.search);
+    if (!loopback || params.get("llm") !== "ollama") {
+      return {};
+    }
+    const asked = params.get("ollama_model") || "";
+    const model = /^[\w.:\-\/]{1,80}$/.test(asked) ? asked : AssistantMount.OLLAMA_DEFAULT_MODEL;
+    return { byokKey: "ollama", router: AssistantMount.OLLAMA_URL, model };
+  }
+
   static async start() {
     const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
     try {
       const { boot } = await import("./runtime/index.js");
+      const local = AssistantMount.localModelSetup();
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
+        ...local,
       });
       AssistantMount.engine = booted.engine;
       const engine = booted.engine;
       const needsKey = !engine.mockLLM && !engine.publisherFundedLLM && (!engine.byokKey || engine.byokKey === "demo");
-      status.textContent = needsKey
-        ? "To chat with Pic, add your AI provider key in AI model settings below. You can still watch him, toss him fish and read his journal without one."
-        : "Pic is listening.";
+      status.textContent = local.model
+        ? `Local test mode: Pic thinks with ${local.model} in Ollama on this computer. Replies can be slow.`
+        : needsKey
+          ? "To chat with Pic, add your AI provider key in AI model settings below. You can still watch him, toss him fish and read his journal without one."
+          : "Pic is listening.";
       document.body.classList.toggle("needs-key", needsKey);
       if (!needsKey) {
         AssistantMount.greet();

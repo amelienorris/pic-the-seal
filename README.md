@@ -58,6 +58,23 @@ OpenRouter, or paste a key). Your key stays in your browser. On localhost the ru
 keeps it in a cookie, so use a key with a low spending limit and delete the saved setup
 when you're done.
 
+### Free local testing with Ollama
+
+Run Pic on a free model on your own computer while you develop, with no key and no cost.
+
+1. Install [Ollama](https://ollama.com) and pull a model that can call tools:
+   `ollama pull gemma4:e4b` (about 3 GB; `qwen3:8b` or `llama3.1:8b` also work if your
+   computer has the memory).
+2. `npm run dev:ollama` checks that Ollama is running and prints the link to open.
+3. `npm run serve`, then open `http://localhost:8080/?llm=ollama` (add
+   `&ollama_model=qwen3:8b` to pick another model).
+
+This only works on your own computer (`localhost`), never on the hosted site, and it
+doesn't change your saved AI settings. Local models are slower and less clever than cloud
+ones, so expect simpler buildings. To check the whole chat-to-action loop with no model at
+all, run `npm run dev:fake-model` instead of Ollama: a scripted stand-in that reads the
+cove, builds a "Pebble Museum", and answers.
+
 Handy URL options for testing: `?hour=21` (night), `?style=picturebook|clay|paper|sunset`,
 `?pic=harbor|pup|bean`.
 
