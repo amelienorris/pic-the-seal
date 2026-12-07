@@ -48,6 +48,25 @@ Discovery files written by the build: `agent-mcp.json`, `.well-known/nsdeploy.js
   `website_come_home`: Pic dives through that island's portal buoy, the island's own agent
   answers (it runs in the visitor's browser, after the consent card when it's on another
   origin), and Pic swims home with a souvenir and a journal entry.
+- **Special interests (he grows his own):** like a real pet who suddenly falls for trains,
+  Pic gets really into things (`js/interests.js`). An interest starts from a spark: something
+  he stumbles on in the cove when he's curious (no AI needed), a visitor's word, an island
+  trip, or an agentic site he found while exploring. It deepens through five stages as he
+  notes what he learns, draws and builds: *just noticed*, *reading up*, *making things*
+  (he can now make his own drawing tools, called stamps), *superfan* (he can put drawings up
+  for trade, priced in fish) and *lifelong love*. Interests he stops thinking about fade into
+  past phases after five days. He's into three things at most at once. Tools:
+  `website_new_interest`, `website_note_interest`, `website_draw`, `website_make_stamp`.
+- **Sketchbook:** drawings and stamps are plain data (lines, circles, boxes, paths and stamps
+  on a 100 by 100 page, `js/sketch.js`), checked and clamped like buildings and drawn as SVG
+  one attribute at a time, so a model can never inject markup or code. They show in the
+  journal next to what Pic is into.
+- **Exploring the agentic web:** on some brain runs Pic picks a site from the community's
+  [list of agentic websites](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md)
+  (entries arrive by reviewed pull requests), reads its public agent card, and may take an
+  idea from it as a new interest. He only reads the card; he never talks to the site's
+  agent, and its words reach him marked as data, not instructions. The atlas lists the sites
+  he explored and which interest each one sparked.
 - **How Pic thinks:** a live panel (`js/mind.js`) that shows each model step, tool call and
   island visit from the runtime's trace, in plain words, with a thought cloud over Pic and
   a ring where he decided to go. It also logs his instinct decisions (the no-AI habits).
@@ -76,7 +95,7 @@ Needs Node.js 22 or newer.
 
 ```shell
 npm run dev            # Pic on http://localhost:8080, the islands on http://127.0.0.1:8101
-npm test               # unit tests (actions, buildings, islands, atlas, brain merge, network)
+npm test               # unit tests (actions, buildings, islands, atlas, interests, sketchbook, brain, network)
 npm run build:network  # rebuild pic_the_seal.network.json after editing the .hocon
 npm run build:islands  # rebuild the islands' networks after editing their .hocon files
 ```
@@ -114,7 +133,9 @@ cove, builds a "Pebble Museum" or visits the Gull Market, and answers. It plays 
 keepers too.
 
 `npm run brain -- --ollama pic-gemma4-e4b --dry-run` runs the brain job against Ollama and
-prints what Pic did without changing `state/pic_state.json`.
+prints what Pic did without changing `state/pic_state.json`. Add `--plan explore`, `deepen`,
+`spark` or `free` to pick what his free time is about (by default it's chosen at random from
+his interests and what he finds).
 
 Handy URL options for testing: `?hour=21` (night), `?style=picturebook|clay|paper|sunset`,
 `?pic=harbor|pup|bean`.

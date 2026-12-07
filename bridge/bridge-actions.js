@@ -27,6 +27,9 @@ export class BridgeActions {
       latest_journal: latest(story.journal).map((j) => ({ at: j.at, text: j.text, souvenir: j.souvenir || null })),
       buildings: (story.buildings || []).map((b) => ({ name: b.design?.name, note: b.design?.note || "" })),
       latest_trips: latest(story.trips).map((t) => ({ at: t.at, island: t.island, souvenir: t.souvenir, story: t.story })),
+      into_lately: (story.interests || []).filter((i) => i.status === "active").map((i) => ({ topic: i.topic, since: i.started_at, inspired_by: i.spark?.site?.name || null })),
+      latest_drawings: latest(story.drawings).map((d) => ({ at: d.at, title: d.title, for_trade: d.price || null })),
+      sites_explored: latest(story.explored).map((e) => ({ name: e.name, link: e.url, sparked: e.sparked || null })),
       visit: new URL("../", import.meta.url).href,
     };
   }
@@ -34,7 +37,7 @@ export class BridgeActions {
   static registerActions(actions) {
     actions.register({
       name: "get_pic_news",
-      description: "Read Pic the seal's latest news from his cove: his mood (0 to 10), his newest journal entries, his buildings and his latest island trips. This is his shared story, the same for everyone. Changes nothing.",
+      description: "Read Pic the seal's latest news from his cove: his mood (0 to 10), his newest journal entries, his buildings, his latest island trips, what he's into lately, his newest drawings and the agentic sites he explored. This is his shared story, the same for everyone. Changes nothing.",
       effect: "read",
       availability: "bridge",
       callerOrigins: ["*"],
