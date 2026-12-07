@@ -7,7 +7,7 @@
 /** Boots the browser runtime in the chat panel. */
 export class AssistantMount {
   /** Pic's first chat message once the visitor has a key. */
-  static GREETING = "Arf! I'm Pic. Ask me anything about my cove, send me somewhere, toss me a fish, or ask me to build something. I love building.";
+  static GREETING = "Hi, I'm Pic, this cove's agent. I can tell you what's going on here, go somewhere, build something, write in my journal, or visit the neighbor islands. What would you like to do?";
 
   /** Ollama's OpenAI-compatible address on this computer. Fixed, so a link cannot pick it. */
   static OLLAMA_URL = "http://127.0.0.1:11434/v1";
@@ -121,6 +121,8 @@ export class AssistantMount {
    */
   static friendlyError(error) {
     const why = String(error || "");
+    // Pic's free chat (free-chat/) writes its refusals for visitors, so show them as they are.
+    if (/Pic's free chat|Free chats are limited/i.test(why)) return why.replace(/^⚠️\s*/, "").replace(/^Error:\s*/, "");
     if (/third.party|data.sharing/i.test(why)) return "Pic's AI provider won't serve this model with your key's data settings. Open ⚙ AI model settings and pick another model.";
     if (/HTTP 401|HTTP 403|invalid.*key|unauthori[sz]ed/i.test(why)) return "The AI provider didn't accept your key. Open ⚙ AI model settings and check the key, or connect again.";
     if (/HTTP 402|credit|balance|quota|limit/i.test(why)) return "Your AI key has run out of credit or hit its spending limit. You can raise the limit with your provider, then try again.";
@@ -141,7 +143,9 @@ export class AssistantMount {
       const friendly = AssistantMount.friendlyError(raw);
       if (!friendly) return;
       el.dataset.softened = "1";
-      el.textContent = `Arf… ${friendly}`;
+      el.textContent = friendly;
+      // The free chat's own refusals are already the whole story.
+      if (friendly === raw.replace(/^⚠️\s*/, "").replace(/^Error:\s*/, "")) return;
       const more = document.createElement("details");
       more.className = "error-details";
       const summary = document.createElement("summary");
@@ -192,7 +196,9 @@ export class AssistantMount {
         ? localNote || `Local test mode: Pic thinks with ${local.model} in Ollama on this computer. Replies can be slow.`
         : needsKey
           ? "To chat with Pic, add your AI provider key in AI model settings below. You can still watch him, toss him fish and read his journal without one."
-          : "Pic is listening.";
+          : engine.publisherFundedLLM
+            ? "Pic is listening. Chat is free for a limited number of messages a day. For more, add your own AI key in AI model settings below."
+            : "Pic is listening.";
       document.body.classList.toggle("needs-key", needsKey);
       if (!needsKey) {
         AssistantMount.greet();

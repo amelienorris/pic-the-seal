@@ -5,7 +5,7 @@
       "name": "pic_the_seal",
       "front_man": "pic",
       "hocon": "./pic_the_seal.network.json",
-      "description": "Pic is a harbor seal who lives in a little 3D cove. Chat with him, send him places, toss him a fish, or ask him to build something.",
+      "description": "Pic's Cove, a small 3D website run by its agent, Pic. Ask what's happening in the cove, send Pic somewhere, have him build something, read his journal, or have him visit the neighbor island sites.",
       "tags": [
         "agentified-website",
         "character",
@@ -19,13 +19,15 @@
         "You have some free time. What do you want to do?",
         "Go visit the Gull Market and bring me back something!",
         "Write in your journal about today.",
+        "What are you into lately? Draw me something about it!",
         "Can you order me a pizza?"
       ]
     }
   ],
   "llm_router": {
-    "base_url": "https://api.otari.ai/api/v1",
+    "base_url": "https://pic-free-chat.pic-free-chat.workers.dev/v1",
     "mock": false,
+    "publisher_funded": true,
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
@@ -85,7 +87,11 @@
       "build",
       "remove_building",
       "set_sail",
-      "come_home"
+      "come_home",
+      "new_interest",
+      "note_interest",
+      "draw",
+      "make_stamp"
     ]
   }
 }

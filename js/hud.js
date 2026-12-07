@@ -1,6 +1,11 @@
 // The page's own controls around the 3D view: Pic's status and mood, tossing a fish,
 // the journal and buildings list, the camera and the chat panel.
 import { ISLANDS } from "./world/islands.js";
+import { STAGES, stageOf, activeInterests } from "./interests.js";
+import { drawingSvg } from "./sketch.js";
+
+const SPARK_LABEL = { random: "Stumbled on it", visitor: "A visitor's word", island: "An island trip", site: "An agentic site he found", pic: "His own idea" };
+const when = (iso) => new Date(iso).toLocaleDateString([], { month: "short", day: "numeric" });
 
 const MOODS = [
   ["hunger", "Hunger"],
@@ -49,7 +54,19 @@ export class Hud {
       row.querySelector(".mood-bar").setAttribute("aria-valuenow", String(v));
     }
     this.renderStatus();
+    this.renderInto();
     if (document.querySelector("#journal-dialog")?.open) this.renderJournal();
+  }
+
+  /** "Into: trains · sea glass" under Pic's status. Opens the journal at his interests. */
+  renderInto() {
+    const btn = document.querySelector("#pic-into");
+    if (!btn) return;
+    const active = activeInterests(this.page.state.interests);
+    btn.hidden = !active.length;
+    const text = `Into: ${active.map((i) => i.topic).join(" · ")}`;
+    if (btn.textContent !== text) btn.textContent = text;
+    btn.setAttribute("aria-label", `Pic is into ${active.map((i) => i.topic).join(", ")}. Open his journal.`);
   }
 
   renderStatus() {
@@ -84,10 +101,136 @@ export class Hud {
       this.renderJournal();
       dialog.showModal();
     });
+    document.querySelector("#pic-into")?.addEventListener("click", () => {
+      this.renderJournal();
+      dialog.showModal();
+    });
     dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
   }
 
+  renderInterests() {
+    const st = this.page.state;
+    const list = document.querySelector("#interest-list");
+    if (!list) return;
+    list.textContent = "";
+    const active = activeInterests(st.interests);
+    if (!active.length) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "Nothing special yet. When Pic is curious he stumbles onto things, and some of them stick.";
+      list.append(li);
+    }
+    for (const i of active) {
+      const stage = stageOf(i.points);
+      const li = document.createElement("li");
+      li.className = "interest";
+      const head = document.createElement("p");
+      head.className = "interest-head";
+      const name = document.createElement("b");
+      name.textContent = i.topic;
+      const stamp = document.createElement("span");
+      stamp.className = `stage stage-${stage.id}`;
+      stamp.textContent = stage.name;
+      head.append(name, " ", stamp);
+      const track = document.createElement("ol");
+      track.className = "stage-track";
+      track.setAttribute("aria-label", `Stage ${STAGES.indexOf(stage) + 1} of ${STAGES.length}: ${stage.name}`);
+      for (const s of STAGES) {
+        const dot = document.createElement("li");
+        dot.className = s.min <= i.points ? "reached" : "";
+        dot.title = s.name;
+        track.append(dot);
+      }
+      const how = document.createElement("p");
+      how.className = "entry-meta";
+      how.append(`${SPARK_LABEL[i.spark?.kind] || "Started"} · since ${when(i.started_at)}`);
+      if (i.spark?.text) how.append(`: ${i.spark.text}`);
+      if (i.spark?.site) {
+        how.append(" (");
+        const a = document.createElement("a");
+        a.href = i.spark.site.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = i.spark.site.name;
+        how.append(a, ")");
+      }
+      li.append(head, track, how);
+      const notes = (i.notes || []).slice(-3).reverse();
+      if (notes.length) {
+        const ul = document.createElement("ul");
+        ul.className = "interest-notes";
+        for (const n of notes) {
+          const nli = document.createElement("li");
+          nli.textContent = n.text;
+          ul.append(nli);
+        }
+        li.append(ul);
+      }
+      list.append(li);
+    }
+    const past = (st.interests || []).filter((i) => i.status !== "active");
+    const pp = document.querySelector("#past-phases");
+    pp.hidden = !past.length;
+    pp.textContent = past.length ? `Past phases: ${past.map((i) => i.topic).join(", ")}.` : "";
+  }
+
+  renderSketchbook() {
+    const st = this.page.state;
+    const list = document.querySelector("#sketch-list");
+    if (!list) return;
+    list.textContent = "";
+    const drawings = [...(st.drawings || [])].reverse();
+    if (!drawings.length) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "No drawings yet. Once Pic is reading up on something, he starts sketching it.";
+      list.append(li);
+    }
+    const topic = (id) => (st.interests || []).find((i) => i.id === id)?.topic;
+    for (const d of drawings) {
+      const li = document.createElement("li");
+      li.className = "sketch";
+      li.append(drawingSvg(d, st.stamps, `${d.title}, a drawing by Pic`));
+      const cap = document.createElement("p");
+      cap.className = "sketch-title";
+      cap.textContent = d.title;
+      const meta = document.createElement("p");
+      meta.className = "entry-meta";
+      meta.textContent = [when(d.at), topic(d.interest), d.note].filter(Boolean).join(" · ");
+      li.append(cap, meta);
+      if (d.price) {
+        const sold = (st.sold || []).includes(d.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "small";
+        btn.disabled = sold;
+        btn.textContent = sold ? "Yours! Traded" : `Buy for ${d.price}`;
+        btn.addEventListener("click", () => {
+          this.page.buyDrawing(d.id);
+          this.renderJournal();
+        });
+        li.append(btn);
+      }
+      list.append(li);
+    }
+    const box = document.querySelector("#stamp-box");
+    const slist = document.querySelector("#stamp-list");
+    box.hidden = !(st.stamps || []).length;
+    slist.textContent = "";
+    for (const s of st.stamps || []) {
+      const li = document.createElement("li");
+      li.className = "stamp";
+      li.append(drawingSvg({ title: s.name, marks: s.marks }, [], `Pic's ${s.name} stamp`));
+      const cap = document.createElement("span");
+      cap.textContent = s.name;
+      li.append(cap);
+      slist.append(li);
+    }
+  }
+
   renderJournal() {
+    this.renderInterests();
+    this.renderSketchbook();
     const st = this.page.state;
     const list = document.querySelector("#journal-list");
     list.textContent = "";
