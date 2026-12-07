@@ -5,6 +5,20 @@ He wanders on his own, naps on his rock, eats the fish visitors toss him, keeps 
 and builds things of his own design. Chat with him and he can really move around, do
 tricks, write in his journal and build.
 
+**Live:** https://amelienorris.github.io/pic-the-seal/
+
+## Who Pic is for
+
+Most people have never watched an AI agent work: what it looks at, which tools it picks,
+when it says no. Pic makes that visible and friendly. He is for **people meeting AI agents
+for the first time**, including young people in tech programs, who can chat with him, watch
+every step in **How Pic thinks**, and see that his actions come from real tool results.
+He is also for **builders of the agentic web**: Pic travels to other agent sites, charts
+them in his atlas, and shares the tools he was built with (see [Tools you can reuse](#tools-you-can-reuse)).
+
+Pic never asks for personal details, so he is safe to share with an all-ages audience.
+See [SECURITY.md](SECURITY.md) for how keys, visitor data and other sites are handled.
+
 Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
 It is an open agentic website as defined by the
 [Worldwide Agentic Web MVP spec](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
@@ -119,6 +133,46 @@ prints what Pic did without changing `state/pic_state.json`.
 Handy URL options for testing: `?hour=21` (night), `?style=picturebook|clay|paper|sunset`,
 `?pic=harbor|pup|bean`.
 
+## Tools you can reuse
+
+Everything here is Apache 2.0. Other entrants are welcome to lift any of it.
+
+| Tool | What it does | Where |
+| --- | --- | --- |
+| Brain job | Gives a browser-only agent site "free time" on a schedule: serves the site in a GitHub Action, runs the real agent loop in a headless browser, and commits only the agent's own new state. | `.github/workflows/pic-brain.yml`, `tools/brain/run.mjs` |
+| Ollama context helper | Makes a local Ollama model with a 16k context window so small models don't stall after their first tool call, and checks that Ollama is running. | `tools/dev/check_ollama.mjs` |
+| Scripted fake model | An Ollama-compatible stand-in that walks the whole chat-to-action loop with no model and no key. Good for tests and demos. | `tools/dev/fake_ollama.mjs` |
+| Two-origin dev server | Serves the site and its partner sites on separate local origins, so cross-site trips and the consent card behave as they will when hosted. | `tools/dev/serve_dev.mjs` |
+| Island builder | Builds small partner agent sites from a HOCON file each. | `tools/islands/build_islands.mjs` |
+| Partner checker | Reads a partner site's public agent files the way a browser does, checks headers, and says what to add to your site. `node tools/agentify/scripts/check_partner.mjs <partner network URL>` | `tools/agentify/scripts/check_partner.mjs` |
+| Atlas | Draws a chart of agent sites from their public `agent-manifest.json` files. | `js/atlas.js` |
+
+## Get Pic listed
+
+Ways for people and agents to find Pic. These are steps for the maintainer; nothing in the
+repo does them automatically.
+
+1. **The challenge's list of agentic websites.** Open a pull request to
+   [`docs/agentic_websites.md`](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md)
+   in `cognizant-ai-labs/agentic-web`, adding one table row:
+
+   ```markdown
+   | [https://amelienorris.github.io/pic-the-seal/](https://amelienorris.github.io/pic-the-seal/) | Pic the seal | A harbor seal agent who lives in a 3D cove, builds things, keeps a journal and visits neighbor agent sites. Watch him think in the open. | <Devpost team> | [Link](https://amelienorris.github.io/pic-the-seal/pic_the_seal) |
+   ```
+
+   Then say hello in the repo's
+   [Agentic Web Ideas](https://github.com/cognizant-ai-labs/agentic-web/discussions/categories/ideas)
+   discussion.
+2. **The NANDA Index.** [NANDA Index](https://nandaindex.org/) maps an agent's name to an
+   "Agent Facts" card and an endpoint. Registration runs through
+   [my.nandaindex.org](https://my.nandaindex.org) and asks for an email address it verifies.
+   Use a project or team email, not a personal one, and point the record at
+   `https://amelienorris.github.io/pic-the-seal/agent-manifest.json` (or an A2A agent card at
+   `.well-known/agent-card.json`, if one is published). Check the
+   [developer docs](https://nandaindex.org/developers) for the current fields before you submit.
+3. **The GitHub repo itself.** Add a description, the live URL and topics such as
+   `agentic-web`, `ai-agent`, `neuro-san` and `threejs` in the repo's About box.
+
 ## Hosting
 
 Any static host works (GitHub Pages included; add nothing but the files). The public agent
@@ -139,7 +193,8 @@ Use a key with a low spending limit. Without the secret the job skips. If the pr
 fails, the job tries twice more, the second time with a different model, and the log
 says in plain words what went wrong.
 
-**Never commit API keys or GitHub tokens.** Anything the site serves is public.
+**Never commit API keys or GitHub tokens.** Anything the site serves is public. See
+[SECURITY.md](SECURITY.md) for the full policy and how to report a problem.
 
 ## Privacy
 
@@ -148,7 +203,7 @@ visitor's own browser. Chat messages and the cove's state go to the AI provider 
 chooses. On a trip, Pic sends the island only his own short question, and the island's
 agent runs in the visitor's browser with the visitor's model settings. The brain job never
 sees anything a visitor typed: it merges only Pic's own journal entries, buildings and
-trips into the public `state/pic_state.json`.
+trips into the public `state/pic_state.json`. More detail is in [SECURITY.md](SECURITY.md).
 
 ## License
 
