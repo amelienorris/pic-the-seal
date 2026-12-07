@@ -426,3 +426,6 @@ dialog label[for] { font: 600 14px var(--display); }
 .mind-away .mind-step { display: block; padding-left: 8px; }
 /* The runtime's developer panels: same plain headings as the rest of the page. */
 #agent-app .ns-graph h3, #agent-app .ns-log h3, .ns-modal-card h5 { font: 700 14px/1.2 var(--display); text-transform: none; letter-spacing: 0; color: var(--ink); }
+#agent-app .ns-msg .error-details { margin-top: 6px; font-size: 12px; color: var(--muted); }
+#agent-app .ns-msg .error-details summary { cursor: pointer; }
+#agent-app .ns-msg .error-details code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 4px; }

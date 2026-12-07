@@ -41,3 +41,11 @@ test("Pic uses a bigger-memory copy of the local model, making it if needed", as
   assert.equal(calls.length, 1, "an existing copy is reused");
   assert.match((await AssistantMount.prepareOllama("qwen3:8b")).note, /ollama pull qwen3:8b/);
 });
+
+test("visitors see a plain explanation for provider errors", () => {
+  assert.match(AssistantMount.friendlyError('LLM HTTP 502: {"detail":"All upstream providers failed"}'), /couldn't answer just now/);
+  assert.match(AssistantMount.friendlyError("LLM HTTP 401: bad key"), /didn't accept your key/);
+  assert.match(AssistantMount.friendlyError("LLM HTTP 402: insufficient credit"), /run out of credit/);
+  assert.match(AssistantMount.friendlyError("third_party_data_sharing_blocked"), /data settings/);
+  assert.equal(AssistantMount.friendlyError("something odd"), "");
+});

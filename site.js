@@ -85,11 +85,81 @@ export class AssistantMount {
     return { byokKey: "ollama", router: AssistantMount.OLLAMA_URL, model };
   }
 
+  /** The model Otari's sign-in used to pick. Its provider refuses Otari keys by default. */
+  static OTARI_OLD_MODEL = "alibaba/qwen3.8-flash";
+
+  /** Pic's own model (pic_the_seal.hocon), which Otari keys can use. */
+  static OTARI_MODEL = "openai/gpt-oss-120b";
+
+  /**
+   * Make "Connect with Otari" use Pic's model, and move setups saved with the old one
+   * over to it. With the old model every turn failed with "All upstream providers failed",
+   * because that model's provider needs data sharing that Otari keys don't allow by default.
+   */
+  static async useWorkingOtariModel() {
+    const { OtariConnect } = await import("./runtime/otari-connect.js");
+    OtariConnect.MODEL = AssistantMount.OTARI_MODEL;
+    const byok = await import("./runtime/byok.js");
+    const store = byok.loadByokStore();
+    for (const profile of store.profiles) {
+      if (profile.model === AssistantMount.OTARI_OLD_MODEL) {
+        byok.upsertByokProfile({ ...profile, model: AssistantMount.OTARI_MODEL }, { select: profile.id === store.selectedId });
+      }
+    }
+    try {
+      if (sessionStorage.getItem("nsweb-byok-model") === AssistantMount.OTARI_OLD_MODEL) {
+        sessionStorage.setItem("nsweb-byok-model", AssistantMount.OTARI_MODEL);
+      }
+    } catch {}
+  }
+
+  /**
+   * Say what an AI provider error means, in words a visitor can act on.
+   *
+   * :param error: The error text from the runtime, like 'LLM HTTP 502: {"detail":...}'.
+   * :return: A short explanation, or "" when there is nothing better to say.
+   */
+  static friendlyError(error) {
+    const why = String(error || "");
+    if (/third.party|data.sharing/i.test(why)) return "Pic's AI provider won't serve this model with your key's data settings. Open ⚙ AI model settings and pick another model.";
+    if (/HTTP 401|HTTP 403|invalid.*key|unauthori[sz]ed/i.test(why)) return "The AI provider didn't accept your key. Open ⚙ AI model settings and check the key, or connect again.";
+    if (/HTTP 402|credit|balance|quota|limit/i.test(why)) return "Your AI key has run out of credit or hit its spending limit. You can raise the limit with your provider, then try again.";
+    if (/HTTP 404|model.*not found|unknown model/i.test(why)) return "The AI provider doesn't offer the model in your settings. Open ⚙ AI model settings and pick another one.";
+    if (/HTTP 429|rate/i.test(why)) return "Pic's AI provider says too many requests came in at once. Wait a minute, then try again.";
+    if (/HTTP 5\d\d|upstream|overloaded|timed? ?out|Failed to fetch|NetworkError/i.test(why)) return "Pic's AI provider couldn't answer just now. That's usually a short hiccup on their side, so try again in a minute.";
+    return "";
+  }
+
+  /** Swap raw provider errors in the chat for a friendly line, keeping the details one click away. */
+  static softenChatErrors() {
+    const msgs = document.querySelector("#ns-msgs");
+    if (!msgs) return;
+    const soften = (el) => {
+      if (!el.classList?.contains("ns-msg") || el.dataset.softened) return;
+      const raw = el.textContent || "";
+      if (!raw.startsWith("⚠️")) return;
+      const friendly = AssistantMount.friendlyError(raw);
+      if (!friendly) return;
+      el.dataset.softened = "1";
+      el.textContent = `Arf… ${friendly}`;
+      const more = document.createElement("details");
+      more.className = "error-details";
+      const summary = document.createElement("summary");
+      summary.textContent = "Details";
+      const code = document.createElement("code");
+      code.textContent = raw.replace(/^⚠️\s*/, "");
+      more.append(summary, code);
+      el.append(more);
+    };
+    new MutationObserver((records) => records.forEach((r) => r.addedNodes.forEach(soften))).observe(msgs, { childList: true });
+  }
+
   static async start() {
     const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
     try {
       const { boot } = await import("./runtime/index.js");
+      await AssistantMount.useWorkingOtariModel().catch((error) => console.warn("Could not update the Otari model", error));
       const local = AssistantMount.localModelSetup();
       let localNote = "";
       if (local.byokKey === "ollama") {
@@ -104,6 +174,7 @@ export class AssistantMount {
         ...local,
       });
       AssistantMount.engine = booted.engine;
+      AssistantMount.softenChatErrors();
       // "How Pic thinks" follows the runtime's trace of model steps and tool calls.
       AssistantMount.watch(booted.trace, status, local.model || "");
       if (local.byokKey) AssistantMount.hideKeySettings(local);
@@ -168,7 +239,7 @@ export class AssistantMount {
       if (ev.kind === "run" && ev.phase === "end") {
         const failed = ev.status === "error";
         run = null;
-        if (failed) show(`Pic's last turn stopped with an error: ${String(ev.error || "unknown").slice(0, 220)}`, "status-error");
+        if (failed) show(AssistantMount.friendlyError(ev.error) || `Pic's last turn stopped with an error: ${String(ev.error || "unknown").slice(0, 220)}`, "status-error");
         else show(idle);
       }
     });
