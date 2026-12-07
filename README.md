@@ -91,11 +91,13 @@ Run Pic on a free model on your own computer while you develop, with no key and 
 1. Install [Ollama](https://ollama.com) and pull a model that can call tools:
    `ollama pull gemma4:e4b` (about 3 GB; `qwen3:8b` or `llama3.1:8b` also work if your
    computer has the memory).
-2. `npm run dev:ollama` checks that Ollama is running, makes `pic-gemma4-e4b` (the same
-   model with a 16k-token context window, because Ollama's 4k default on most laptops is
-   too small for Pic and makes him stall after his first tool call), and prints the link.
-3. `npm run dev`, then open `http://localhost:8080/?llm=ollama` (add
+2. `npm run dev`, then open `http://localhost:8080/?llm=ollama` (add
    `&ollama_model=qwen3:8b` to pick another model).
+
+On first load the page asks Ollama to make `pic-gemma4-e4b`: the same model with a
+16k-token context window, because Ollama's 4k default on most laptops is too small for Pic
+and makes him stall after his first tool call. It takes no extra disk. (`npm run
+dev:ollama` does the same from a terminal and checks that Ollama is running.)
 
 This only works on your own computer (`localhost`), never on the hosted site, and it
 doesn't change your saved AI settings. Local models are slower and less clever than cloud

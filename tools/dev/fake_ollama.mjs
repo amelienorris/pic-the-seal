@@ -11,6 +11,8 @@ const PORT = Number(process.env.PORT || 11434);
 const log = (...a) => process.env.QUIET || console.log(...a);
 // FAIL_FIRST=n answers the first n chat requests with a 502, like a provider outage.
 let failsLeft = Number(process.env.FAIL_FIRST || 0);
+// Models made with /api/create, as Ollama lists them.
+const created = new Set();
 
 function sse(res, chunks) {
   res.writeHead(200, { "Content-Type": "text/event-stream", "Access-Control-Allow-Origin": "*" });
@@ -97,7 +99,17 @@ http.createServer((req, res) => {
   }
   if (req.method === "GET" && req.url.endsWith("/models")) {
     res.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
-    return res.end(JSON.stringify({ object: "list", data: [{ id: "fake-pic", object: "model" }, { id: "gemma4:e4b", object: "model" }] }));
+    return res.end(JSON.stringify({ object: "list", data: ["fake-pic", "gemma4:e4b", ...created].map((id) => ({ id, object: "model" })) }));
+  }
+  if (req.method === "POST" && req.url === "/api/create") {
+    let raw = "";
+    req.on("data", (d) => (raw += d));
+    req.on("end", () => {
+      created.add(`${JSON.parse(raw).model}:latest`);
+      res.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+      res.end(JSON.stringify({ status: "success" }));
+    });
+    return;
   }
   if (req.method === "POST" && req.url.endsWith("/chat/completions")) {
     let raw = "";

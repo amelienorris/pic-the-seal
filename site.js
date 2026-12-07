@@ -11,7 +11,50 @@ export class AssistantMount {
 
   /** Ollama's OpenAI-compatible address on this computer. Fixed, so a link cannot pick it. */
   static OLLAMA_URL = "http://127.0.0.1:11434/v1";
-  static OLLAMA_DEFAULT_MODEL = "pic-gemma4-e4b";
+  static OLLAMA_DEFAULT_MODEL = "gemma4:e4b";
+
+  /** The context window Pic needs. Ollama's default on most laptops (4k) is too small. */
+  static OLLAMA_CONTEXT = 16384;
+
+  /** The name of Pic's copy of an Ollama model: "gemma4:e4b" -> "pic-gemma4-e4b". */
+  static picModelName(name) {
+    return `pic-${name.replace(/[:/]/g, "-")}`;
+  }
+
+  /**
+   * Local test mode only: make sure Ollama has a copy of the chosen model with a context
+   * window big enough for Pic (the same model, with num_ctx set; it takes no extra disk),
+   * and use that copy. Ollama answers pages served from localhost, so this needs no
+   * terminal step. If it can't, Pic uses the model as it is and the status says why.
+   *
+   * :return: {model, note} The model to use, and a note for the status line, or "".
+   */
+  static async prepareOllama(model) {
+    const api = AssistantMount.OLLAMA_URL.replace(/\/v1$/, "");
+    if (/^(pic-|fake)/.test(model)) return { model, note: "" };
+    let ids = [];
+    try {
+      ids = (await (await fetch(`${api}/v1/models`)).json()).data.map((m) => m.id);
+    } catch {
+      return { model, note: `Ollama isn't answering at ${api}. Start the Ollama app, then reload.` };
+    }
+    if (!ids.some((id) => id === model || id === `${model}:latest`)) {
+      return { model, note: `${model} isn't in Ollama yet. In a terminal run: ollama pull ${model}, then reload.` };
+    }
+    const copy = AssistantMount.picModelName(model);
+    if (ids.includes(copy) || ids.includes(`${copy}:latest`)) return { model: copy, note: "" };
+    try {
+      const res = await fetch(`${api}/api/create`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: copy, from: model, parameters: { num_ctx: AssistantMount.OLLAMA_CONTEXT }, stream: false }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return { model: copy, note: "" };
+    } catch (error) {
+      return { model, note: `Couldn't give ${model} a bigger memory (${error.message}), so Pic may stall. In the Ollama app's settings, set Context length to 16k or more.` };
+    }
+  }
 
   /**
    * Local development only: open http://localhost:8080/?llm=ollama (optionally
@@ -44,6 +87,13 @@ export class AssistantMount {
     try {
       const { boot } = await import("./runtime/index.js");
       const local = AssistantMount.localModelSetup();
+      let localNote = "";
+      if (local.byokKey === "ollama") {
+        status.textContent = "Getting Pic's local model ready in Ollama…";
+        const ready = await AssistantMount.prepareOllama(local.model);
+        local.model = ready.model;
+        localNote = ready.note;
+      }
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
@@ -64,7 +114,7 @@ export class AssistantMount {
       status.textContent = local.byokKey && local.byokKey !== "ollama"
         ? "Brain job mode: Pic is having free time on his own."
         : local.model
-        ? `Local test mode: Pic thinks with ${local.model} in Ollama on this computer. Replies can be slow.`
+        ? localNote || `Local test mode: Pic thinks with ${local.model} in Ollama on this computer. Replies can be slow.`
         : needsKey
           ? "To chat with Pic, add your AI provider key in AI model settings below. You can still watch him, toss him fish and read his journal without one."
           : "Pic is listening.";

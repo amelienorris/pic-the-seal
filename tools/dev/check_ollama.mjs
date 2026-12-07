@@ -3,6 +3,9 @@
 //   npm run dev:ollama            (default model gemma4:e4b)
 //   npm run dev:ollama -- qwen3:8b
 //
+// The page also makes this copy by itself when you open ?llm=ollama, so this script is
+// optional. It is handy to check that Ollama works.
+//
 // Why the copy: on most laptops Ollama gives a model only a 4k-token context window.
 // Pic's instructions, tools and cove state are bigger than that, so Ollama silently cuts
 // the start of the prompt and the model stalls after its first tool call. The copy,
@@ -42,6 +45,7 @@ async function main() {
     console.log(`Made ${copy}: ${model} with a ${CONTEXT}-token context window.`);
   } catch (error) {
     use = model;
+    process.exitCode = 1;
     console.log(`Couldn't make ${copy} (${error.message}).`);
     console.log(`Give Ollama a bigger context window yourself instead: in the Ollama app's settings,`);
     console.log(`set Context length to 16k or more, or start it with  OLLAMA_CONTEXT_LENGTH=${CONTEXT} ollama serve`);
@@ -50,4 +54,6 @@ async function main() {
   console.log("The first reply is slow while the model loads. Each step can take a minute on a laptop without a big GPU.");
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) await main();
+// Compare as file URLs, so this also runs on Windows (C:\\... paths).
+import { pathToFileURL } from "node:url";
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
