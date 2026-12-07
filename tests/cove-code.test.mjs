@@ -109,3 +109,13 @@ test("interests, stamps, drawings, sales and explored sites travel in a code", a
   assert.deepEqual(state.explored.map((e) => e.url), ["https://example.org/"]);
   assert.equal(skipped, 0, "the code was cleaned when it was made");
 });
+
+test("the visitor's name replaces the word Pic, and only that word", async () => {
+  globalThis.MutationObserver ??= class {};
+  const { withName } = await import("../js/naming.js");
+  assert.equal(withName("Talk to Pic", "Kek"), "Talk to Kek");
+  assert.equal(withName("Pic's journal · How Pic thinks", "Kek"), "Kek's journal · How Kek thinks");
+  assert.equal(withName("Picture this, pic_the_seal", "Kek"), "Picture this, pic_the_seal");
+  assert.equal(withName("Talk to Pic", "Pic"), "Talk to Pic");
+  assert.equal(withName("Talk to Pic", "$& $1"), "Talk to $& $1");
+});
