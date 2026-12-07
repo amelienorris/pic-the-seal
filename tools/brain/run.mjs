@@ -114,6 +114,12 @@ async function freeTime(browser, opts, key, nudge, model) {
     console.log(`Free time: ${nudge}`);
     const result = await page.evaluate(async ({ nudge, timeout }) => {
       const trace = window.__nsweb.trace;
+      // A plain record of the tools Pic used, in case the panel shows nothing.
+      const used = [];
+      trace.addEventListener("event", (e) => {
+        const d = e.detail;
+        if (d.kind === "tool" && d.phase === "end") used.push(`${String(d.tool || "").replace(/^website_/, "").replace(/_/g, " ")}${d.error ? " ✗" : " ✓"}`);
+      });
       const done = new Promise((resolve) => {
         trace.addEventListener("event", (e) => {
           if (e.detail.kind === "run" && (e.detail.phase === "end")) resolve(e.detail);
@@ -136,7 +142,8 @@ async function freeTime(browser, opts, key, nudge, model) {
         .filter((t) => !/^(Thought for|Thinking…|Read .*agent card)/.test(t))
         .map((t) => t.replace(/ \((\d+(\.\d+)?) (ms|s)\)/g, ""));
       const model = window.__nsweb.engine.modelOverride || "";
-      return { end: { status: end.status, error: end.error || null }, state: JSON.parse(JSON.stringify(App.page.state)), steps, model };
+      const seen = { turns: document.querySelectorAll("#mind .mind-turn").length, panelSteps: steps.length, tools: used.length };
+      return { end: { status: end.status, error: end.error || null }, state: JSON.parse(JSON.stringify(App.page.state)), steps: steps.length ? steps : used.map((u) => `Used ${u}`), model, seen };
     }, { nudge, timeout: TURN_TIMEOUT_MS });
     clearInterval(consent);
     return result;
@@ -214,6 +221,7 @@ async function main() {
       }
     }
     for (const s of result.steps) console.log(`  - ${s}`);
+    if (!result.seen?.panelSteps) console.log(`How Pic thinks showed no steps (${JSON.stringify(result.seen)}); using the tool list.`);
     if (result.end.status !== "ok") throw new Error(`Pic's turn did not finish: ${result.end.status} ${result.end.error || ""}`);
     const canon = JSON.parse(await readFile(STATE_FILE, "utf8"));
     const next = mergeCanon(canon, result.state, { at: new Date().toISOString(), model: result.model || "the network's default model", steps: result.steps });
