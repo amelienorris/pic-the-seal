@@ -10,11 +10,11 @@ tricks, write in his journal and build.
 ## Who Pic is for
 
 Most people have never watched an AI agent work: what it looks at, which tools it picks,
-when it says no. Pic makes that visible and friendly. He is for **people meeting AI agents
-for the first time**, including young people in tech programs, who can chat with him, watch
-every step in **How Pic thinks**, and see that his actions come from real tool results.
-He is also for **builders of the agentic web**: Pic travels to other agent sites, charts
-them in his atlas, and shares the tools he was built with (see [Tools you can reuse](#tools-you-can-reuse)).
+and when it says no. Pic shows all of it. He is for **people meeting AI agents for the first
+time**, including young people in tech programs. They can chat with him with no key, watch
+each step in **How Pic thinks**, and see that his actions come from real tool results.
+He is also for **builders of the agentic web**. Pic visits other agent sites, charts them in
+his atlas, and the tools he was built with are free to reuse (see [Tools you can reuse](#tools-you-can-reuse)).
 
 Pic never asks for personal details, so he is safe to share with an all-ages audience.
 See [SECURITY.md](SECURITY.md) for how keys, visitor data and other sites are handled.
@@ -119,8 +119,9 @@ computer crosses sites exactly as it will when hosted (with the consent card). T
 names the islands by their hosted URLs; the dev server swaps in the local ones as it serves
 the files, so nothing in the repo changes. (`npm run serve` still serves Pic alone.)
 
-To chat, open **AI model settings** in the chat panel and connect a provider (Otari or
-OpenRouter, or paste a key). Your key stays in your browser. On localhost the runtime also
+On the hosted site, visitors with no key get a few free messages a day through the free
+chat Worker (`free-chat/`, see its README). To use your own key, open **AI model settings**
+in the chat panel and connect a provider (Otari or OpenRouter, or paste a key). Your key stays in your browser. On localhost the runtime also
 keeps it in a cookie, so use a key with a low spending limit and delete the saved setup
 when you're done.
 
@@ -178,7 +179,7 @@ repo does them automatically.
    in `cognizant-ai-labs/agentic-web`, adding one table row:
 
    ```markdown
-   | [https://amelienorris.github.io/pic-the-seal/](https://amelienorris.github.io/pic-the-seal/) | Pic the seal | A harbor seal agent who lives in a 3D cove, builds things, keeps a journal and visits neighbor agent sites. Watch him think in the open. | <Devpost team> | [Link](https://amelienorris.github.io/pic-the-seal/pic_the_seal) |
+   | [https://amelienorris.github.io/pic-the-seal/](https://amelienorris.github.io/pic-the-seal/) | Pic the seal | Pic's Cove, a small 3D website run by its agent, Pic. Ask what's happening in the cove, have him build something, read his journal, or watch each step he takes in How Pic thinks. | <Devpost team> | [Link](https://amelienorris.github.io/pic-the-seal/pic_the_seal) |
    ```
 
    Then say hello in the repo's

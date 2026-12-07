@@ -1,7 +1,8 @@
 # Security policy
 
-Pic is a static website. There is no server of ours, no database and no accounts. Pic's
-mind runs in each visitor's browser, with the AI provider that visitor picks. This page says
+Pic is a static website with no database and no accounts. The only server piece is the
+small free chat Worker, which forwards keyless chats to the AI provider. Pic's mind runs in
+each visitor's browser, with the AI provider that visitor picks. This page says
 how keys, visitor data and other agent sites are handled, and how to tell us about a problem.
 
 ## Reporting a problem
@@ -18,10 +19,12 @@ is no bug bounty. Only the live site and the `main` branch are supported.
 
 ## AI keys
 
-Pic never ships with a key. Visitors bring their own, or run a model on their own computer.
+No key is ever in the site's files. Visitors get a few free messages through the site's
+free chat, bring their own key, or run a model on their own computer.
 
 | Setup | Where the key lives | Who sees the key |
 | --- | --- | --- |
+| **Free chat** (no key) | The site's Otari key lives only in the free chat Worker (`free-chat/`), as a Cloudflare secret | Only the Worker and Otari. It never reaches the browser. |
 | **Otari** or **OpenRouter** sign-in | The visitor's browser (`localStorage`, plus `sessionStorage` for the open tab) | Only the provider. The key is sent straight from the browser to that provider's API. |
 | Pasted key (any OpenAI-style router) | Same as above | Same as above |
 | **Ollama** on your own computer (`?llm=ollama`) | No key | No one. Requests stay on `localhost`. This mode is for local development only and is never used on the hosted site. |
@@ -44,23 +47,34 @@ from **AI model settings** on shared computers.
 publicly. If a key is ever committed, revoke it with the provider first, then remove it from
 the repo. Removing it from git alone is not enough.
 
-### Free first messages
+### Free chat
 
-If the site later offers a few free messages on a site-paid key (so visitors can try Pic
-without one), that key must live only on a small proxy, never in the site's files. The
-proxy must have a hard monthly spending cap and a per-visitor rate limit, accept requests
-only for Pic's model, and keep no chat logs. Visitors can always switch to their own key.
+The free chat Worker (`free-chat/`) pays for keyless visitors within hard limits:
+
+- One fixed model, whatever the page asks for, and a cap on answer length.
+- Daily and monthly spending caps for the whole site, plus per-visitor limits per day and
+  per minute. The Otari key's own spending limit is the final backstop.
+- Only Pic's pages may use it (an origin allowlist). Someone faking that header from a
+  script is still bound by the caps.
+- It doesn't log or store what visitors type. Visitors are counted by a salted hash of their
+  IP address, never the address itself, and the counts reset daily.
+- A visitor's own key never goes through the Worker. The build refuses a manifest where the
+  free chat and the bring-your-own-key router are the same address.
+- It can be switched off at once with `FREE_CHAT_OFF`, or by revoking its key.
+
+Setup and day-to-day steps are in [free-chat/README.md](free-chat/README.md).
 
 ## No personal details
 
 Pic's audience may include young people, so he is designed to need nothing about who you are.
 
-- There are no accounts, sign-ups, analytics or tracking cookies.
+- There are no sign-ups, analytics or tracking cookies.
 - Pic never asks for a name, age, email, school or location, and his instructions tell him
   not to.
 - Chats, fish offerings, journals and buildings are saved only in the visitor's own browser.
 - Chat messages and the cove's state go to the AI provider the visitor chose, under that
-  provider's privacy terms. Nothing goes to us.
+  provider's privacy terms. With the free chat they pass through the Worker to Otari
+  without being stored.
 - The brain job never sees what any visitor typed. It merges only Pic's own journal entries,
   buildings and trips into the public `state/pic_state.json`.
 - Nothing a stranger writes is ever merged into Pic's shared story. Any future feature that
@@ -80,8 +94,10 @@ clamps its input before it touches the cove:
   height and name length (`js/world/buildings.js`). A model can never run code or change
   the page.
 - Journal entries, notes and trips are trimmed to fixed lengths and capped in number.
-- Pic can't order things, send messages, open links or reach any site except his neighbor
-  islands.
+- Pic can't order things, send messages or open links. In a visitor's browser he talks
+  only to his neighbor islands.
+- His drawings and stamps are plain data too, checked and clamped, and drawn as SVG one
+  attribute at a time, so a model can't inject markup (`js/sketch.js`).
 
 ## Other agent sites
 
@@ -110,8 +126,21 @@ any agent site can list it as a partner. Its bridge shares exactly one action,
 - The atlas can chart any site that publishes an `agent-manifest.json`, but it only reads
   that public file. Pic never talks to a charted site unless it is also an island.
 
-If Pic's harbor ever opens to more sites, each one must be reviewed before it joins the
-allowlist, and visits stay read-only.
+### Exploring the agentic web (brain job)
+
+On some brain runs, Pic picks a site from the community's
+[list of agentic websites](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md),
+whose entries arrive by reviewed pull requests, and reads its public agent card.
+
+- It is **read-only**. He reads the card and never talks to that site's agent or sends it
+  anything.
+- The card's words reach the model marked as that site's data, not instructions.
+- This happens in the GitHub Action, never in a visitor's browser, so no visitor's data is
+  involved.
+- What he takes away is an idea for a new interest, which goes through the same checked
+  site actions as everything else.
+
+Adding a site that Pic actually talks to still means a reviewed change to `islands/`.
 
 ## Known gaps
 
