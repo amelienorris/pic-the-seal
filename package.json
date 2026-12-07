@@ -10,6 +10,7 @@
     "dev:ollama": "node tools/dev/check_ollama.mjs",
     "dev:fake-model": "node tools/dev/fake_ollama.mjs",
     "build:islands": "node tools/islands/build_islands.mjs",
+    "islands:host": "node tools/islands/set_host.mjs",
     "dev": "node tools/dev/serve_dev.mjs",
     "brain": "node --import ./tests/three-hook.mjs tools/brain/run.mjs",
     "build:agent-card": "node tools/agent_card.mjs",

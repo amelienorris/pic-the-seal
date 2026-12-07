@@ -1,7 +1,7 @@
 {
   "note": "Pic's neighbor islands: small agentic websites of their own. Pic visits each one by diving through its portal buoy. hosted_origin and path give each island's public network URL, which pic_the_seal.hocon lists as a partner tool. tests/islands.test.mjs checks that the two agree.",
-  "hosted_origin": "https://amelienorris.github.io",
-  "path": "/pic-the-seal/islands/",
+  "hosted_origin": "https://pic-islands.pic-free-chat.workers.dev",
+  "path": "/islands/",
   "islands": [
     {
       "id": "tidewater_library",

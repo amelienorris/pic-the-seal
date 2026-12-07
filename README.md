@@ -209,13 +209,19 @@ Any static host works (GitHub Pages included; add nothing but the files). The pu
 files need `Access-Control-Allow-Origin: *`, which GitHub Pages sends by default. The
 `.nojekyll` file keeps `.well-known/` published.
 
-The islands live under `islands/` and are published with the site. Their URLs in
-`islands/islands.json` assume GitHub Pages at `https://amelienorris.github.io/pic-the-seal/`.
-If the site moves, change `hosted_origin` and `path` there, the three partner URLs and
-`link_labels` in `pic_the_seal.hocon`, and `allowed_peers` in `agent-manifest.json`, then
-rebuild (`npm test` checks they agree). On GitHub Pages the islands share Pic's origin; to
-show a true cross-site trip to judges, host `islands/` on a second host (for example
-Netlify or Cloudflare Pages) and point `hosted_origin` there.
+The islands live under `islands/` and are published on a second site, so a trip from Pic's
+Cove crosses a real site boundary. The repo is deployed to Cloudflare as well (Workers
+Builds connected to this repo, project `pic-islands`, production branch `main`). It has no
+build step: `wrangler.jsonc` serves the repo as static assets, `.assetsignore` leaves out
+dev-only folders, and `_headers` sends `Access-Control-Allow-Origin: *` so Pic's page can read the islands' agent files.
+`islands/islands.json` names that host (`https://pic-islands.pic-free-chat.workers.dev`). To move the islands again, run
+
+    npm run islands:host -- https://<new-host>            # path defaults to /islands/
+
+which updates `hosted_origin` and `path`, the partner URLs, `link_labels` and tool names in
+`pic_the_seal.hocon`, and `allowed_peers` in `agent-manifest.json`, then rebuilds the
+network. `npm test` checks they agree. GitHub Pages still serves a copy of the islands,
+but Pic only visits the ones on their own host.
 
 To turn on the brain job, add a repository secret `PIC_LLM_KEY` (Settings > Secrets and
 variables > Actions), and optionally variables `PIC_LLM_BASE_URL` and `PIC_LLM_MODEL`.

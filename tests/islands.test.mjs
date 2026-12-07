@@ -21,7 +21,19 @@ test("Pic's network lists every island as a labeled partner, and the manifest al
     assert.ok(pic.instructions.includes(island.tool), `instructions name ${island.tool}`);
   }
   assert.deepEqual(manifest.allowed_peers, [HOSTED_ORIGIN]);
+  assert.equal(new URL(HOSTED_ORIGIN).origin, HOSTED_ORIGIN, "hosted_origin is a bare origin");
   assert.equal(manifest.peer_policy.mode, "closed");
+});
+
+test("the islands live on their own site, so a trip crosses a real site boundary", async () => {
+  const card = await read(".well-known/agent-card.json");
+  assert.notEqual(new URL(card.url).origin, HOSTED_ORIGIN, "Pic and the islands have different origins");
+  const headers = await readFile(new URL("../_headers", import.meta.url), "utf8");
+  assert.match(headers, /^\/\*\n\s+Access-Control-Allow-Origin: \*$/m, "the islands' host lets Pic's page read their agent files");
+  for (const island of Object.values(ISLANDS)) {
+    const html = await readFile(new URL(`../islands/${island.id}/index.html`, import.meta.url), "utf8");
+    assert.ok(html.includes(`href="${card.url}"`), `${island.id} links back to Pic's real site`);
+  }
 });
 
 test("tool names follow the runtime's rule and fit its 60-character limit", () => {
@@ -69,7 +81,7 @@ test("a trip: set sail, refuse other errands while away, come home with a souven
   assert.equal(page.setSail("atlantis").ok, false);
   const go = page.setSail("gull_market");
   assert.equal(go.ok, true);
-  assert.match(go.next, /pic_the_seal_islands_gull_market_gull_market/);
+  assert.ok(go.next.includes(ISLANDS.gull_market.tool), "the next step names the island's tool");
   assert.equal(page.setSail("otter_observatory").ok, false, "one trip at a time");
   assert.match(page.goToPlace("beach").reason, /away visiting Gull Market/);
   assert.equal(page.comeHome("tidewater_library", "x", "y").ok, false, "wrong island");
@@ -98,9 +110,10 @@ test("too sleepy to sail", () => {
 });
 
 test("How Pic thinks explains island calls and their replies in plain words", () => {
-  const ex = new Explain(new Map([["pic_the_seal_islands_gull_market_gull_market", { name: "Gull Market" }]]));
-  assert.match(ex.toolStart("pic_the_seal_islands_gull_market_gull_market", { request: "Hi Gus!" }), /Asked Gull Market's agent: "Hi Gus!"/);
-  const r = ex.toolEnd("pic_the_seal_islands_gull_market_gull_market", { resultPreview: JSON.stringify({ text: "Squawk!\nSOUVENIR: Rope bracelet" }) });
+  const gull = ISLANDS.gull_market.tool;
+  const ex = new Explain(new Map([[gull, { name: "Gull Market" }]]));
+  assert.match(ex.toolStart(gull, { request: "Hi Gus!" }), /Asked Gull Market's agent: "Hi Gus!"/);
+  const r = ex.toolEnd(gull, { resultPreview: JSON.stringify({ text: "Squawk!\nSOUVENIR: Rope bracelet" }) });
   assert.equal(r.ok, true);
   assert.match(r.text, /Squawk! SOUVENIR: Rope bracelet/);
   assert.match(ex.toolEnd("website_build", { resultPreview: JSON.stringify({ result: { ok: false, reason: "Lot taken" } }) }).text, /Not done: Lot taken/);

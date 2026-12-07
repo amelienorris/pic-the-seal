@@ -31,7 +31,7 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "https://amelienorris.github.io"
+    "https://pic-islands.pic-free-chat.workers.dev"
   ],
   "peer_policy": {
     "mode": "closed",
