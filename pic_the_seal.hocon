@@ -37,9 +37,9 @@
 
     # The names the consent card shows for Pic's neighbor islands (islands/islands.json).
     "link_labels": {
-        "https://pic-islands.pages.dev/islands/tidewater_library/tidewater_library": "Tidewater Library",
-        "https://pic-islands.pages.dev/islands/gull_market/gull_market": "Gull Market",
-        "https://pic-islands.pages.dev/islands/otter_observatory/otter_observatory": "Otter Observatory"
+        "https://pic-islands.pic-free-chat.workers.dev/islands/tidewater_library/tidewater_library": "Tidewater Library",
+        "https://pic-islands.pic-free-chat.workers.dev/islands/gull_market/gull_market": "Gull Market",
+        "https://pic-islands.pic-free-chat.workers.dev/islands/otter_observatory/otter_observatory": "Otter Observatory"
     },
 
     "cruse": {
@@ -128,9 +128,9 @@ Safety:
 {cruse_rules}
 """,
             "tools": [
-                "https://pic-islands.pages.dev/islands/tidewater_library/tidewater_library",
-                "https://pic-islands.pages.dev/islands/gull_market/gull_market",
-                "https://pic-islands.pages.dev/islands/otter_observatory/otter_observatory"
+                "https://pic-islands.pic-free-chat.workers.dev/islands/tidewater_library/tidewater_library",
+                "https://pic-islands.pic-free-chat.workers.dev/islands/gull_market/gull_market",
+                "https://pic-islands.pic-free-chat.workers.dev/islands/otter_observatory/otter_observatory"
             ]
         }
     ]

@@ -214,7 +214,7 @@ Cove crosses a real site boundary. The repo is deployed to Cloudflare as well (W
 Builds connected to this repo, project `pic-islands`, production branch `main`). It has no
 build step: `wrangler.jsonc` serves the repo as static assets, `.assetsignore` leaves out
 dev-only folders, and `_headers` sends `Access-Control-Allow-Origin: *` so Pic's page can read the islands' agent files.
-`islands/islands.json` names that host. To move the islands again, run
+`islands/islands.json` names that host (`https://pic-islands.pic-free-chat.workers.dev`). To move the islands again, run
 
     npm run islands:host -- https://<new-host>            # path defaults to /islands/
 
