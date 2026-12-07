@@ -24,6 +24,10 @@ const CLOUDS = {
   website_set_sail: "adventure time!",
   website_come_home: "home sweet cove",
   website_get_atlas: "where have I been?",
+  website_new_interest: "ooh... I love this",
+  website_note_interest: "huh, interesting!",
+  website_draw: "*sketch sketch*",
+  website_make_stamp: "I'll make my own tool!",
 };
 
 const nice = (id) => String(id || "").replace(/_/g, " ");
@@ -62,6 +66,10 @@ export class Explain {
       case "website_set_sail": return `Set sail for ${this.islandName(args.island)}.`;
       case "website_come_home": return `Swam home from ${this.islandName(args.island)}${args.souvenir ? ` with a souvenir: ${clip(args.souvenir, 40)}` : ""}.`;
       case "website_get_atlas": return "Checked his atlas of the agentic web.";
+      case "website_new_interest": return `Got really into ${clip(args.topic, 40)}${args.spark ? ` (${clip(args.spark, 70)})` : ""}.`;
+      case "website_note_interest": return `Noted about ${nice(String(args.interest || "").replace(/^i-/, ""))}: "${clip(args.note, 90)}"`;
+      case "website_draw": return `Drew "${clip(args.title, 40)}" (${Array.isArray(args.marks) ? args.marks.length : "?"} marks)${args.price ? `, for trade: ${clip(args.price, 30)}` : ""}.`;
+      case "website_make_stamp": return `Made himself a drawing tool: the "${clip(args.name, 30)}" stamp.`;
       default: return `Used ${nice(name)}.`;
     }
   }
@@ -154,7 +162,7 @@ export class Mind {
     const when = document.createElement("p");
     when.className = "hint";
     const at = new Date(run.at);
-    when.textContent = `Pic's brain job gave him free time ${Number.isNaN(at.getTime()) ? "recently" : at.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}${run.model ? `, thinking with ${clip(run.model, 40)}` : ""}. What he did:`;
+    when.textContent = `Pic's brain job gave him free time ${Number.isNaN(at.getTime()) ? "recently" : at.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}${run.model ? `, thinking with ${clip(run.model, 40)}` : ""}.${run.focus ? ` Plan: ${clip(run.focus, 80)}.` : ""} What he did:`;
     const ol = document.createElement("ol");
     ol.className = "mind-steps";
     for (const step of run.steps.slice(0, 16)) {

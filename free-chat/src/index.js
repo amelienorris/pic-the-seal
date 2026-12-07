@@ -30,15 +30,15 @@ export class FreeChat {
 
   /** Messages a visitor may see. Each says what happened and what they can do. */
   static TEXT = {
-    off: "Pic's free chat is resting right now. You can still chat with him by adding your own AI key in ⚙ AI model settings.",
+    off: "Pic's free chat is switched off right now. You can still chat with Pic by adding your own AI key in ⚙ AI model settings.",
     origin: "Pic's free chat only works on Pic's own site.",
-    visitorDay: "That's all of Pic's free chat for today. Come back tomorrow, or add your own AI key in ⚙ AI model settings to keep chatting.",
-    visitorMinute: "Pic needs a breather. Free chats are limited to a few messages a minute, so wait a minute and try again.",
+    visitorDay: "You've used today's free chat with Pic. Come back tomorrow, or add your own AI key in ⚙ AI model settings to keep chatting.",
+    visitorMinute: "Free chats are limited to a few messages a minute. Wait a moment and try again.",
     budget: "Pic's free chat has used up its budget for now. Add your own AI key in ⚙ AI model settings to keep chatting, or come back later.",
     tooBig: "That conversation got too long for Pic's free chat. Press New chat to start a fresh one.",
     bad: "Pic's free chat didn't understand that request.",
     upstream: "Pic's AI provider couldn't answer just now. That's usually a short hiccup on their side, so try again in a minute.",
-    setup: "Pic's free chat isn't set up yet. Add your own AI key in ⚙ AI model settings to chat with him.",
+    setup: "Pic's free chat isn't set up yet. Add your own AI key in ⚙ AI model settings to chat with Pic.",
   };
 
   /** Worker entry point. */

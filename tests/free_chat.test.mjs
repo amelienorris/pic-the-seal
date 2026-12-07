@@ -118,7 +118,7 @@ test("the switch turns the free chat off", async () => {
   const { env } = makeEnv({ FREE_CHAT_OFF: "1" });
   const { response, text } = await call(env);
   assert.equal(response.status, 503);
-  assert.match(text, /resting/);
+  assert.match(text, /switched off/);
   assert.equal(sent.length, 0);
 });
 
@@ -134,7 +134,7 @@ test("a visitor's daily calls run out, and another visitor can still chat", asyn
   for (let i = 0; i < 3; i += 1) assert.equal((await call(env)).response.status, 200);
   const fourth = await call(env);
   assert.equal(fourth.response.status, 429);
-  assert.match(fourth.text, /That's all of Pic's free chat for today/);
+  assert.match(fourth.text, /used today's free chat with Pic/);
   assert.equal((await call(env, { ip: "198.51.100.1" })).response.status, 200);
   assert.equal(sent.length, 4);
 });
@@ -145,7 +145,7 @@ test("a visitor sending too fast is asked to wait", async () => {
   await call(env);
   const third = await call(env);
   assert.equal(third.response.status, 429);
-  assert.match(third.text, /breather/);
+  assert.match(third.text, /a few messages a minute/);
 });
 
 test("the daily budget stops every visitor once spent", async () => {
