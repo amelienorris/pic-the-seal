@@ -311,7 +311,8 @@ a.place-label { display: inline-block; border: 1.5px solid var(--ink); border-ra
 #agent-app .ns-msg.ns-consent, #agent-app .ns-consent {
   background: #fff8e6; border: 2px solid var(--ink); border-left: 8px solid var(--mustard); border-radius: 4px; box-shadow: 3px 3px 0 var(--ink);
 }
-#agent-app .ns-consent-actions button { font: 700 13px/1 var(--display); border-radius: 4px; padding: 8px 14px; background: var(--ink); color: var(--paper); border: 2px solid var(--ink); }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; font: 700 13px/1 var(--display); border-radius: 4px; padding: 8px 14px; background: var(--ink); color: var(--paper); border: 2px solid var(--ink); }
 #agent-app .ns-consent-actions button.ghost { background: transparent; color: var(--ink); border-style: dashed; }
 #agent-app .ns-turn-status { font-family: var(--display); font-style: italic; }
 #agent-app .ns-msg.ns-turn-status { background: transparent; border: 1.5px dashed var(--teal); box-shadow: none; color: var(--teal-ink); }
