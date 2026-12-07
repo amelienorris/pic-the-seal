@@ -57,7 +57,7 @@
     {
       "id": "build",
       "name": "Build a structure",
-      "description": "On Pic's own site, have Pic design a small building from simple shapes. The site validates every design before it appears.",
+      "description": "On Pic's own site, Pic's architect agent designs a small building from simple shapes. The site validates every design before it appears.",
       "tags": [
         "3d-world",
         "building"
@@ -69,7 +69,7 @@
     {
       "id": "island_trips",
       "name": "Visit neighbor sites",
-      "description": "Pic calls one of three neighbor island sites (each its own agentic website), asks its agent, and records what it returned.",
+      "description": "Pic's navigator agent calls one of three neighbor island sites (each its own agentic website), asks its agent, and records what it returned.",
       "tags": [
         "agent-to-agent",
         "partners"
@@ -96,6 +96,53 @@
     "network": "https://amelienorris.github.io/pic-the-seal/pic_the_seal.network.json",
     "partner_url": "https://amelienorris.github.io/pic-the-seal/pic_the_seal",
     "front_agent": "pic",
+    "agents": [
+      {
+        "name": "pic",
+        "role": "front agent",
+        "about": "Pic, the agent who runs this 3D cove website. Answers questions about the cove, moves Pic around it, builds structures, keeps a journal, follows his special interests, and visits partner island sites.",
+        "website_tools": [
+          "website_get_cove_state",
+          "website_go_to_place",
+          "website_do_trick",
+          "website_toss_fish",
+          "website_get_pic_news"
+        ]
+      },
+      {
+        "name": "architect",
+        "role": "helper",
+        "about": "Pic's architect: designs a building for the cove and builds it, or takes one down. Give it what to build (or remove) and any wishes.",
+        "website_tools": [
+          "website_get_cove_state",
+          "website_build",
+          "website_remove_building"
+        ]
+      },
+      {
+        "name": "navigator",
+        "role": "helper",
+        "about": "Pic's navigator: takes Pic on a trip to one neighbor island, asks the island's own agent, and brings him home with a souvenir. Give it the island and what to ask.",
+        "website_tools": [
+          "website_get_cove_state",
+          "website_set_sail",
+          "website_come_home"
+        ]
+      },
+      {
+        "name": "diarist",
+        "role": "helper",
+        "about": "Pic's diarist: writes his journal and keeps his special interests and sketchbook (new interests, notes, drawings, stamps). Give it what happened or what to work on.",
+        "website_tools": [
+          "website_get_cove_state",
+          "website_write_journal",
+          "website_new_interest",
+          "website_note_interest",
+          "website_draw",
+          "website_make_stamp"
+        ]
+      }
+    ],
     "a2a_endpoint": false,
     "note": "Static site: no A2A JSON-RPC endpoint. Use partner_url from another agentic website."
   }

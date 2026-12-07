@@ -155,6 +155,13 @@ export function websiteToolRefusal(ctx, action) {
   return "";
 }
 
+// Whether one agent may use a website action as a tool. An agent spec may list
+// `website_tools` (action names without the website_ prefix); without the list it gets
+// every action the site allows, as before.
+export function agentMayUseAction(spec, action) {
+  return !Array.isArray(spec?.website_tools) || spec.website_tools.includes(action.name);
+}
+
 // Build the tool table + OpenAI-style schemas for one agent's `tools`.
 export async function buildToolTable(ctx, spec, chain, parentSpan) {
   const { network } = ctx;
@@ -221,12 +228,15 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
   // says which ones this network may call.
   for (const action of ctx.actions?.catalog({ base: ctx.baseOrigin, network: network.name }) || []) {
     if (websiteToolRefusal(ctx, action)) continue;
+    // An agent with a website_tools list gets only those, so each agent in a team of
+    // agents holds just the tools for its own job.
+    if (!agentMayUseAction(spec, action)) continue;
     const name = `website_${action.name}`;
     if (toolByName.has(name)) throw new Error(`Duplicate website tool: ${name}`);
     toolByName.set(name, { kind: "website", ref: action.ref, parallelSafe: false });
     toolSchemas.push(schemaFor(name, { description: action.description, parameters: action.inputSchema }));
   }
-  if (network.config?.cruse) {
+  if (network.config?.cruse && spec.cruse !== false) {
     toolByName.set("render_cruse", { kind: "presentation", parallelSafe: false });
     toolSchemas.push(schemaFor("render_cruse", {
       description: "Create the CRUSE widgets for this response. Use this to show a consolidated form when several answers are needed, or a table, choice, report or other supported component. Widgets are preserved even if your final answer is plain text. This collects input or presents information; it does not execute website operations.",
