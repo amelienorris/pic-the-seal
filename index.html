@@ -34,6 +34,7 @@
       <h1 class="riso" data-text="Pic's Cove">Pic's Cove</h1>
       <p id="pic-status" class="status" role="status">Pic is waking up.</p>
       <div id="pic-mood" class="mood" aria-label="Pic's mood"></div>
+      <button id="btn-your-pic" type="button" class="small your-pic-btn">Name &amp; save your seal</button>
     </header>
 
     <div class="map-controls" role="group" aria-label="Move around the map">
@@ -142,6 +143,45 @@
       <h3>Pic's buildings</h3>
       <ul id="building-list" class="buildings"></ul>
       <p class="hint">Your journal and buildings live in this browser. Pic's shared story, written while you're away, appears here for everyone.</p>
+    </dialog>
+
+    <dialog id="pic-dialog" class="card wide" aria-labelledby="pic-dialog-title">
+      <div class="assistant-top">
+        <h2 id="pic-dialog-title">Your seal</h2>
+        <button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <form id="name-form">
+        <h3>Give him a name</h3>
+        <label for="pic-name">What do you call him?</label>
+        <input id="pic-name" name="name" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Pic">
+        <p class="hint">Pick a name for the seal, not your own name. Letters only. Leave it empty to call him Pic again.</p>
+        <p class="form-error" role="alert"></p>
+        <div class="actions"><button type="submit">Save name</button></div>
+      </form>
+
+      <h3>Save him with a cove code</h3>
+      <p class="hint">Your seal lives in this browser. A cove code holds his name, mood, journal, buildings and trips, so you can bring him back later or move him to another device. There's no account and nothing is saved on a server: keep the code somewhere safe. The notes you attached to fish are left out.</p>
+      <div class="actions code-actions">
+        <button id="btn-code-copy" type="button">Copy cove code</button>
+        <button id="btn-code-download" type="button" class="secondary">Download as a file</button>
+      </div>
+      <p id="code-status" class="hint" role="status"></p>
+
+      <h3>Bring a seal here</h3>
+      <form id="import-form">
+        <label for="cove-code">Paste a cove code, or open a cove file</label>
+        <textarea id="cove-code" name="code" rows="3" autocomplete="off" spellcheck="false" placeholder="PIC1.…"></textarea>
+        <input id="cove-file" type="file" accept=".txt,text/plain" class="file-input">
+        <p class="form-error" role="alert"></p>
+        <div class="confirm-import" hidden>
+          <p class="warn"><b>This replaces the seal in this browser.</b> His name, journal, buildings and trips here are swapped for the ones in the code. Copy this seal's code first if you want to keep him.</p>
+          <div class="actions">
+            <button type="button" class="secondary" data-cancel-import>Keep this seal</button>
+            <button type="button" data-confirm-import>Replace him</button>
+          </div>
+        </div>
+        <div class="actions import-actions"><button type="submit">Bring this seal here</button></div>
+      </form>
     </dialog>
 
     <noscript><p class="card noscript">Pic's Cove needs JavaScript to show the 3D cove.</p></noscript>
