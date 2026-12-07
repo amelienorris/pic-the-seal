@@ -7,6 +7,7 @@ import { CoveWorld, PLACES, TRICKS, pacificHour } from "./world/world.js";
 import { LOTS, INKS, SHAPES, LIMITS, checkDesign } from "./world/buildings.js";
 import { Hud } from "./hud.js";
 import { Mind } from "./mind.js";
+import { Atlas } from "./atlas.js";
 import { ISLANDS } from "./world/islands.js";
 
 const STORE_KEY = "pic-cove-v1";
@@ -88,6 +89,7 @@ export class PicPage {
     const mindPanel = document.querySelector("#mind");
     if (mindPanel) this.mind = new Mind(this, mindPanel, this.islandTools?.() || new Map());
     if (this.pendingTrace) this.attachBrain(this.pendingTrace);
+    this.atlas = new Atlas(this);
     this.loadCanon();
     this.changed();
   }

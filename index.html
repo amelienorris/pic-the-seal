@@ -27,6 +27,7 @@
       <button id="btn-fish" type="button">Toss a fish</button>
       <button id="btn-free" type="button">Give Pic free time</button>
       <button id="btn-journal" type="button">Journal &amp; buildings</button>
+      <button id="btn-atlas" type="button">Atlas</button>
       <button id="btn-mind" type="button" aria-controls="mind" aria-expanded="false">How Pic thinks</button>
       <button id="btn-follow" type="button" aria-pressed="false">Follow Pic</button>
       <button id="btn-chat" type="button" aria-controls="assistant" aria-expanded="false">Talk to Pic</button>
@@ -81,6 +82,26 @@
           <button type="submit">Toss it</button>
         </div>
       </form>
+    </dialog>
+
+    <dialog id="atlas-dialog" class="card wide atlas" aria-labelledby="atlas-title">
+      <div class="assistant-top">
+        <h2 id="atlas-title">Pic's atlas of the agentic web</h2>
+        <button type="button" class="icon" data-close aria-label="Close the atlas">×</button>
+      </div>
+      <svg id="atlas-chart" viewBox="0 0 600 300" role="img" aria-label="A chart of Pic's cove and his three neighbor islands, with the routes he has swum."></svg>
+      <p class="hint">Every place here is a separate website with its own agent. Each card below is read live from that site's public agent card (agent-manifest.json), the same way any agent on the open web finds it.</p>
+      <ul id="atlas-cards" class="atlas-cards"></ul>
+      <h3>Chart another agentic site</h3>
+      <form id="chart-form" class="chart-form">
+        <label for="chart-address" class="hint">Paste the address of a site that publishes an agent card, and the atlas reads it from your browser.</label>
+        <div class="chart-row">
+          <input id="chart-address" name="address" type="url" required placeholder="https://example.org/" autocomplete="off">
+          <button type="submit">Chart it</button>
+        </div>
+        <p id="chart-result" class="hint" role="status"></p>
+      </form>
+      <ul id="atlas-sightings" class="atlas-cards" hidden></ul>
     </dialog>
 
     <dialog id="journal-dialog" class="card wide" aria-labelledby="journal-title">
