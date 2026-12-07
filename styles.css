@@ -64,6 +64,13 @@ button.small { font-size: 13px; padding: 3px 10px; min-height: 30px; }
 .toolbar button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 #btn-chat { display: none; }
 
+/* Map controls, bottom right of the free part of the screen. */
+.map-controls { position: fixed; right: calc(var(--right-inset, 0px) + 12px); bottom: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.map-btn { width: 40px; height: 40px; padding: 0; font-size: 22px; line-height: 1; box-shadow: 3px 3px 0 var(--ink); }
+.map-hint { margin: 0; max-width: 190px; text-align: right; font-size: 11px; background: rgba(251, 240, 220, .85); border-radius: 8px; padding: 3px 7px; transition: opacity 1s; }
+.map-hint.used { opacity: 0; pointer-events: none; }
+.cove canvas:focus-visible { outline: 3px solid var(--teal); outline-offset: -3px; }
+
 /* Place labels and Pic's speech bubble, positioned by js/world/world.js. */
 .place-labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
 .place-label {
@@ -197,6 +204,8 @@ dialog input[type="text"], dialog input:not([type]) {
   .assistant { top: auto; height: 78vh; }
 }
 @media (max-width: 600px) {
+  .map-controls { bottom: auto; top: 150px; }
+  .map-btn { width: 36px; height: 36px; min-height: 36px; font-size: 20px; }
   .hud { width: auto; right: 12px; padding: 10px 12px; }
   .hud h1 { font-size: 18px; }
   .status { min-height: 0; margin-bottom: 6px; }

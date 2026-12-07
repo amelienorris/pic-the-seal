@@ -134,6 +134,17 @@ export class Hud {
   }
 
   bindCamera() {
+    const world = this.page.world;
+    document.querySelector("#btn-zoom-in")?.addEventListener("click", () => world.zoom(0.7));
+    document.querySelector("#btn-zoom-out")?.addEventListener("click", () => world.zoom(1.4));
+    document.querySelector("#btn-recenter")?.addEventListener("click", () => {
+      document.querySelector("#btn-follow").setAttribute("aria-pressed", "false");
+      world.follow = false;
+      world.lookAtCove();
+    });
+    const hint = document.querySelector(".map-hint");
+    world.opts.onCameraMove = () => hint?.classList.add("used");
+    world.opts.onFollowChange = (on) => document.querySelector("#btn-follow").setAttribute("aria-pressed", String(on));
     const btn = document.querySelector("#btn-follow");
     btn.addEventListener("click", () => {
       const on = btn.getAttribute("aria-pressed") !== "true";

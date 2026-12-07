@@ -74,7 +74,26 @@ export class CoveWorld {
     this.controls.enableDamping = true;
     this.controls.maxPolarAngle = Math.PI * 0.47;
     this.controls.minDistance = 4;
-    this.controls.maxDistance = 120;
+    this.controls.maxDistance = 200;
+    // Map-style moving: drag (one finger) slides over the ground, scroll or pinch zooms,
+    // right-drag (two fingers) turns. Arrow keys pan once the cove has focus.
+    this.controls.screenSpacePanning = false;
+    this.controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+    this.controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
+    this.controls.keyPanSpeed = 25;
+    this.controls.panSpeed = 0.8;
+    this.renderer.domElement.tabIndex = 0;
+    this.controls.listenToKeyEvents(this.renderer.domElement);
+    /** How far from the middle of the cove the view may wander. Grows if the world does. */
+    this.bounds = { radius: 150 };
+    this.controls.addEventListener("start", () => {
+      this.camGlide = null;
+      if (this.follow) {
+        this.follow = false;
+        this.opts.onFollowChange?.(false);
+      }
+      this.opts.onCameraMove?.();
+    });
 
     this.labelLayer = document.createElement("div");
     this.labelLayer.className = "place-labels";
@@ -325,6 +344,36 @@ export class CoveWorld {
       this.scene.add(g);
       this.islandMeshes.set(island.id, g);
     }
+  }
+
+  /** Keep the view's center inside the world, moving the camera with it. */
+  clampView() {
+    const t = this.controls.target;
+    const r = Math.hypot(t.x, t.z - 10);
+    const shift = new THREE.Vector3();
+    if (r > this.bounds.radius) {
+      const k = this.bounds.radius / r;
+      shift.set(t.x * k - t.x, 0, (t.z - 10) * k + 10 - t.z);
+    }
+    if (t.y < 0) shift.y = -t.y;
+    if (t.y > 20) shift.y = 20 - t.y;
+    if (shift.lengthSq() > 0) {
+      t.add(shift);
+      this.camera.position.add(shift);
+    }
+  }
+
+  /** Let the view wander farther, for when Pic's world grows. */
+  setBounds(radius) {
+    this.bounds.radius = Math.max(60, radius);
+    this.controls.maxDistance = Math.max(200, radius * 1.4);
+  }
+
+  /** Zoom in (factor below 1) or out (above 1), toward the middle of the view. */
+  zoom(factor) {
+    const offset = this.camera.position.clone().sub(this.controls.target);
+    const d = Math.min(this.controls.maxDistance, Math.max(this.controls.minDistance, offset.length() * factor));
+    this.glideCamera(this.controls.target.clone().add(offset.setLength(d)), this.controls.target.clone());
   }
 
   /** Glide the camera to a new view over about two seconds. */
@@ -644,6 +693,7 @@ export class CoveWorld {
       this.camera.position.add(delta);
     }
     this.controls.update();
+    this.clampView();
     this.renderer.render(this.scene, this.camera);
     this.updateLabels(t);
     this.opts.onFrame?.(dt);
@@ -818,6 +868,7 @@ export class CoveWorld {
   /** Keep the cove centered in the part of the screen the chat panel leaves free. */
   setRightInset(px) {
     this.rightInset = px;
+    document.documentElement.style.setProperty("--right-inset", `${px}px`);
     this.resize();
   }
 
