@@ -34,10 +34,10 @@ jobs:
         if: env.PIC_LLM_KEY == ''
         run: echo "::notice::PIC_LLM_KEY is not set, so Pic stays asleep. Add it under Settings > Secrets and variables > Actions."
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: env.PIC_LLM_KEY != ''
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         if: env.PIC_LLM_KEY != ''
         with:
           node-version: 22
