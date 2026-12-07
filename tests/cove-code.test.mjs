@@ -85,3 +85,27 @@ test("a decompression bomb is refused", async () => {
   const code = "PIC1." + btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   assert.match((await readCoveCode(code)).reason, /too big/);
 });
+
+test("interests, stamps, drawings, sales and explored sites travel in a code", async () => {
+  const T = "2026-12-02T10:00:00.000Z";
+  const code = await makeCoveCode({
+    ...cove,
+    interests: [{ topic: "Trains", spark: { kind: "visitor", text: "my name is Sam" }, started_at: T, points: 7, status: "active", notes: [{ at: T, text: "Trains go choo." }] }],
+    stamps: [{ name: "little train", at: T, marks: [{ kind: "rect", at: [10, 40], size: [80, 30], ink: "navy", fill: true }] }],
+    drawings: [
+      { id: "d-abc123", at: T, title: "Choo", marks: [{ kind: "stamp", stamp: "little train", at: [50, 50], scale: 1 }] },
+      { id: "d-bad", at: T, title: "Uses a missing stamp", marks: [{ kind: "stamp", stamp: "nope", at: [50, 50] }] },
+    ],
+    sold: ["d-abc123", "d-ghost"],
+    explored: [{ name: "Good", url: "https://example.org/", at: T, ok: true }, { name: "Bad", url: "javascript:alert(1)" }],
+  });
+  const { ok, state, skipped } = await readCoveCode(code);
+  assert.equal(ok, true);
+  assert.equal(state.interests[0].topic.toLowerCase(), "trains");
+  assert.equal(JSON.stringify(state.interests).includes("Sam"), false);
+  assert.equal(state.stamps[0].name, "little train");
+  assert.deepEqual(state.drawings.map((d) => d.id), ["d-abc123"]);
+  assert.deepEqual(state.sold, ["d-abc123"]);
+  assert.deepEqual(state.explored.map((e) => e.url), ["https://example.org/"]);
+  assert.equal(skipped, 0, "the code was cleaned when it was made");
+});

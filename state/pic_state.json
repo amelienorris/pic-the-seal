@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "updated_at": "2026-12-07T10:02:56.647Z",
+  "updated_at": "2026-12-07T22:27:12.188Z",
   "about": "Pic's shared story. Pic's brain job updates this file and commits it, so every visitor starts from the same cove.",
   "mood": {
     "hunger": 4,
-    "curiosity": 0,
+    "curiosity": 1,
     "energy": 1.9,
     "contentment": 10
   },
@@ -59,6 +59,13 @@
       "place": "beach",
       "text": "I waddled to my new snack stand on the west point and watched it rise, teal walls and coral counter gleaming. The pink rooftop wedge looked like a tiny sea‑cap. Now any fish can stop by for a quick bite, and I feel proud. Arf.",
       "souvenir": "a tiny teal box"
+    },
+    {
+      "id": "j-mxdubult",
+      "at": "2026-12-07T22:27:08.849Z",
+      "place": "cypress_grove",
+      "text": "I waddled into the cypress grove and spotted a perfectly round pinecone gleaming among the roots. Its smooth shape felt like a tiny planet, and I couldn't help but stare. I nudged it with my nose, feeling a little wonder rise. This little find sparked a fresh curiosity about pinecones and the trees that make them.",
+      "souvenir": "round pinecone"
     }
   ],
   "buildings": [
@@ -165,15 +172,32 @@
     }
   ],
   "last_run": {
-    "at": "2026-12-07T10:02:56.647Z",
+    "at": "2026-12-07T22:27:12.188Z",
     "model": "the network's default model",
     "steps": [
       "Looked around the cove: mood, places, lots and journal. ✓ Done.",
-      "Designed \"Snack Stand\" (3 parts) for the point west. ✓ Done.",
-      "Decided to go to the point west (\"Snack stand time!\"). ✗ Failed: Invalid arguments.place.",
-      "Decided to go to the buoy lookout (\"Snack stand ready!\"). ✓ Done.",
-      "Wrote in the journal: \"I waddled to my new snack stand on the west point and watched it rise, teal walls and cor…\" ✗ Failed: Invalid arguments.place.",
-      "Wrote in the journal: \"I waddled to my new snack stand on the west point and watched it rise, teal walls and cor…\" ✓ Done."
-    ]
-  }
+      "Decided to go to the cypress grove (\"Splashing to the grove!\"). ✓ Done.",
+      "Got really into pinecones (found a perfect round pinecone). ✓ Done.",
+      "Wrote in the journal: \"I waddled into the cypress grove and spotted a perfectly round pinecone gleaming among th…\" ✓ Done."
+    ],
+    "focus": "Noticed pinecones"
+  },
+  "interests": [
+    {
+      "id": "i-pinecones",
+      "topic": "pinecones",
+      "spark": {
+        "kind": "pic",
+        "text": "found a perfect round pinecone"
+      },
+      "started_at": "2026-12-07T22:27:06.374Z",
+      "touched_at": "2026-12-07T22:27:08.849Z",
+      "points": 2,
+      "status": "active",
+      "notes": []
+    }
+  ],
+  "stamps": [],
+  "drawings": [],
+  "explored": []
 }

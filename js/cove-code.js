@@ -7,6 +7,8 @@
 import { PLACES } from "./world/world.js";
 import { LIMITS, checkDesign } from "./world/buildings.js";
 import { ISLANDS } from "./world/islands.js";
+import { LIMITS as INTEREST_LIMITS, checkInterest, cleanSite, plain } from "./interests.js";
+import { SKETCH, checkDrawing, checkStamp } from "./sketch.js";
 
 export const CODE_PREFIX = "PIC1.";
 export const NAME_MAX = 20;
@@ -36,7 +38,7 @@ const iso = (v) => {
   return Number.isFinite(t) ? new Date(t).toISOString() : null;
 };
 const num10 = (v, d) => (Number.isFinite(Number(v)) ? Math.min(10, Math.max(0, Number(v))) : d);
-const id = (v, prefix) => (typeof v === "string" && /^[a-z]-[a-z0-9]{1,16}$/.test(v) && v.startsWith(prefix) ? v : null);
+const id = (v, prefix) => (typeof v === "string" && /^[a-z]-[a-z0-9]{1,24}$/.test(v) && v.startsWith(prefix) ? v : null);
 const by = (v) => (["pic", "canon", "visitor"].includes(v) ? v : "pic");
 const list = (v) => (Array.isArray(v) ? v : []);
 
@@ -92,6 +94,41 @@ export function cleanState(raw) {
     offerings.push({ at, kind: o.kind, note: "", by: o.by === "pic" ? "pic" : "visitor" });
   }
 
+  // Interests, stamps and drawings go through the same checks the page and brain job use.
+  const interests = [];
+  for (const i of list(raw.interests).slice(-(INTEREST_LIMITS.active + INTEREST_LIMITS.past) * 2)) {
+    const c = checkInterest(i);
+    if (!c || interests.some((x) => x.id === c.id)) { skipped++; continue; }
+    interests.push({ ...c, by: by(i.by) });
+  }
+
+  const stamps = [];
+  for (const st of list(raw.stamps).slice(-SKETCH.stamps)) {
+    const c = checkStamp(st);
+    if (!c.ok || stamps.some((x) => x.name === c.stamp.name)) { skipped++; continue; }
+    stamps.push({ ...c.stamp, at: iso(st.at) || new Date().toISOString(), by: by(st.by) });
+  }
+
+  const drawings = [];
+  for (const d of list(raw.drawings).slice(-SKETCH.drawings)) {
+    const c = checkDrawing(d, stamps);
+    const at = iso(d?.at);
+    if (!c.ok || !at) { skipped++; continue; }
+    drawings.push({ id: id(d.id, "d") || `d-${drawings.length}${Date.now().toString(36)}`, at, ...c.drawing, by: by(d.by) });
+  }
+  const drawingIds = new Set(drawings.map((d) => d.id));
+  const sold = [...new Set(list(raw.sold).filter((x) => drawingIds.has(x)))];
+
+  const explored = [];
+  for (const e of list(raw.explored).slice(-INTEREST_LIMITS.explored)) {
+    const site = cleanSite(e);
+    if (!site) { skipped++; continue; }
+    const rec = { ...site, at: iso(e.at) || new Date().toISOString(), ok: e.ok !== false };
+    const sparked = plain(e.sparked, INTEREST_LIMITS.topicLength);
+    if (sparked) rec.sparked = sparked;
+    explored.push(rec);
+  }
+
   return {
     ok: true,
     skipped,
@@ -107,6 +144,11 @@ export function cleanState(raw) {
       buildings,
       trips: trips.sort((a, b) => a.at.localeCompare(b.at)),
       trip: null,
+      interests,
+      drawings: drawings.sort((a, b) => a.at.localeCompare(b.at)),
+      stamps,
+      sold,
+      explored,
       saved_at: Date.now(),
     },
   };

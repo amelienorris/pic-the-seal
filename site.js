@@ -7,7 +7,7 @@
 /** Boots the browser runtime in the chat panel. */
 export class AssistantMount {
   /** Pic's first chat message once the visitor has a key. */
-  static GREETING = "Arf! I'm Pic. Ask me anything about my cove, send me somewhere, toss me a fish, or ask me to build something. I love building.";
+  static GREETING = "Hi, I'm Pic, this cove's agent. I can tell you what's going on here, go somewhere, build something, write in my journal, or visit the neighbor islands. What would you like to do?";
 
   /** Ollama's OpenAI-compatible address on this computer. Fixed, so a link cannot pick it. */
   static OLLAMA_URL = "http://127.0.0.1:11434/v1";
@@ -141,7 +141,7 @@ export class AssistantMount {
       const friendly = AssistantMount.friendlyError(raw);
       if (!friendly) return;
       el.dataset.softened = "1";
-      el.textContent = `Arf… ${friendly}`;
+      el.textContent = friendly;
       const more = document.createElement("details");
       more.className = "error-details";
       const summary = document.createElement("summary");

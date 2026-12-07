@@ -33,6 +33,7 @@
     <header class="hud card">
       <h1 class="riso" data-text="Pic's Cove">Pic's Cove</h1>
       <p id="pic-status" class="status" role="status">Pic is waking up.</p>
+      <button id="pic-into" type="button" class="into" hidden></button>
       <div id="pic-mood" class="mood" aria-label="Pic's mood"></div>
       <button id="btn-your-pic" type="button" class="small your-pic-btn">Name &amp; save your seal</button>
     </header>
@@ -122,6 +123,11 @@
       <svg id="atlas-chart" viewBox="0 0 600 300" role="img" aria-label="A chart of Pic's cove and his three neighbor islands, with the routes he has swum."></svg>
       <p class="hint">Every place here is a separate website with its own agent. Each card below is read live from that site's public agent card (agent-manifest.json), the same way any agent on the open web finds it.</p>
       <ul id="atlas-cards" class="atlas-cards"></ul>
+      <div id="atlas-explored-box" hidden>
+        <h3>Sites Pic found exploring</h3>
+        <p class="hint">On his free time Pic picks a site from the community's <a href="https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md" target="_blank" rel="noopener">list of agentic websites</a>, reads its public agent card, and sometimes gets a new interest from it. He only reads; he never talks to these sites.</p>
+        <ul id="atlas-explored" class="explored"></ul>
+      </div>
       <h3>Chart another agentic site</h3>
       <form id="chart-form" class="chart-form">
         <label for="chart-address" class="hint">Paste the address of a site that publishes an agent card, and the atlas reads it from your browser.</label>
@@ -139,6 +145,16 @@
         <h2 id="journal-title">Pic's journal</h2>
         <button type="button" class="icon" data-close aria-label="Close the journal"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
+      <h3>What Pic is into</h3>
+      <ul id="interest-list" class="interests"></ul>
+      <p id="past-phases" class="hint" hidden></p>
+      <h3>Pic's sketchbook</h3>
+      <ul id="sketch-list" class="sketchbook"></ul>
+      <div id="stamp-box" hidden>
+        <h3>Drawing tools Pic made himself</h3>
+        <ul id="stamp-list" class="stamps"></ul>
+      </div>
+      <h3>Journal</h3>
       <ol id="journal-list" class="journal"></ol>
       <h3>Pic's buildings</h3>
       <ul id="building-list" class="buildings"></ul>
