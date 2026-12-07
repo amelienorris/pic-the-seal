@@ -215,9 +215,14 @@ export function lighthouse() {
   const tower = outline(shadow(new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.6, 7, seg(20)), mat(s.lh))), 1.04);
   tower.position.y = 3.5;
   g.add(tower);
+  // Red bands sit just outside the tapered tower at both their edges, so the two colors
+  // never share a surface (that flickered and clipped). The tower's radius at height y
+  // runs from 1.6 at the base to 1.05 at the top.
+  const towerRadius = (y) => 1.6 - (y / 7) * 0.55;
   for (const y of [1.6, 4.0]) {
-    const r = 1.6 - (y / 7) * 0.55;
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(r - 0.06, r + 0.04, 0.9, seg(20)), mat(s.lhBand));
+    const band = new THREE.Mesh(
+      new THREE.CylinderGeometry(towerRadius(y + 0.45) + 0.07, towerRadius(y - 0.45) + 0.07, 0.9, seg(20)),
+      mat(s.lhBand, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
     band.position.y = y;
     g.add(band);
   }
@@ -238,13 +243,13 @@ export function lighthouse() {
   }
   // Keeper's cottage
   const house = outline(shadow(new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.8, 2.2), mat(s.lh))), 1.04);
-  house.position.set(2.8, 0.9, 0.6);
+  house.position.set(3.3, 0.9, 0.6); // clear of the tower's base (radius 1.6)
   g.add(house);
   const roofGeo = new THREE.CylinderGeometry(0.01, 1.7, 1.2, 4, 1);
   roofGeo.rotateY(Math.PI / 4);
   const hroof = outline(shadow(new THREE.Mesh(roofGeo, mat(s.roof))), 1.05);
   hroof.scale.set(1.1, 1, 0.95);
-  hroof.position.set(2.8, 2.4, 0.6);
+  hroof.position.set(3.3, 2.4, 0.6);
   g.add(hroof);
   return g;
 }
