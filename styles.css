@@ -16,6 +16,7 @@
   --pink: #ef5b77;
   --pink-ink: #b8324e;
   --teal: #2b7f86;
+  --teal-ink: #1f6166;
   --mustard: #f6c35b;
   --muted: #5b6380;
   --rule: rgba(44, 53, 87, .11);
@@ -58,7 +59,7 @@ h3 { font-size: 15px; font-weight: 700; margin-top: 18px; }
   color: var(--pink); opacity: .85; pointer-events: none;
 }
 .kicker {
-  margin: 0 0 3px; font: 600 10.5px/1 var(--display); text-transform: uppercase; letter-spacing: .16em; color: var(--teal);
+  margin: 0 0 3px; font: 600 10.5px/1 var(--display); text-transform: uppercase; letter-spacing: .16em; color: var(--teal-ink);
 }
 
 /* Buttons: rubber stamps. Squared corners, ink border, press sinks in. */
@@ -119,7 +120,7 @@ button.small { font-size: 13px; padding: 3px 10px; min-height: 30px; box-shadow:
 .tool .ic { color: var(--tab); }
 .tool[data-ink="pink"] { --tab: var(--pink-ink); }
 .tool[data-ink="teal"] { --tab: var(--teal); }
-.tool[data-ink="mustard"] { --tab: #b98516; }
+.tool[data-ink="mustard"] { --tab: #9a6d0e; }
 .tool:hover { background: var(--paper-3); border-color: var(--ink); box-shadow: 2px 2px 0 var(--tab); }
 .tool:hover .ic { transform: rotate(-8deg); }
 .tool .ic { transition: transform .15s; }
@@ -129,7 +130,7 @@ button.small { font-size: 13px; padding: 3px 10px; min-height: 30px; box-shadow:
   content: "ON"; font: 800 9px/1 var(--display); letter-spacing: .1em; color: var(--ink); background: var(--mustard);
   border: 1.5px solid var(--ink); border-radius: 2px; padding: 2px 3px; transform: rotate(8deg); margin-left: 2px;
 }
-.tool.primary { background: var(--pink); color: #fff; border-color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+.tool.primary { background: var(--pink-ink); color: #fff; border-color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
 .tool.primary .ic { color: #fff; }
 #btn-chat { display: none; }
 
@@ -196,7 +197,7 @@ a.place-label { display: inline-block; border: 1.5px solid var(--ink); border-ra
 .mind-step { display: grid; grid-template-columns: 26px 1fr; gap: 4px; font-size: 13px; padding: 3px 0 3px 6px; }
 .mind-step p { margin: 0; }
 .mind-step.think .mind-text { color: var(--muted); font-style: italic; }
-.mind-step.net .mind-text { color: var(--teal); }
+.mind-step.net .mind-text { color: var(--teal-ink); }
 .mind-icon { font-size: 15px; line-height: 1.3; }
 .mind-result { font-size: 12px; }
 .mind-result.ok { color: #2f7a4a; }
@@ -313,7 +314,7 @@ a.place-label { display: inline-block; border: 1.5px solid var(--ink); border-ra
 #agent-app .ns-consent-actions button { font: 700 13px/1 var(--display); border-radius: 4px; padding: 8px 14px; background: var(--ink); color: var(--paper); border: 2px solid var(--ink); }
 #agent-app .ns-consent-actions button.ghost { background: transparent; color: var(--ink); border-style: dashed; }
 #agent-app .ns-turn-status { font-family: var(--display); font-style: italic; }
-#agent-app .ns-msg.ns-turn-status { background: transparent; border: 1.5px dashed var(--teal); box-shadow: none; color: var(--teal); }
+#agent-app .ns-msg.ns-turn-status { background: transparent; border: 1.5px dashed var(--teal); box-shadow: none; color: var(--teal-ink); }
 #agent-app .ns-turn-status-spinner { border-color: var(--teal); border-top-color: transparent; }
 
 /* Input: one field with the Send stamp inside it; New chat is a quiet link below. */
@@ -324,9 +325,10 @@ a.place-label { display: inline-block; border: 1.5px solid var(--ink); border-ra
 #agent-app .ns-inputbar[data-turn-active="true"] .ns-input { box-shadow: 0 0 0 3px rgba(43, 127, 134, .25); }
 #agent-app .ns-inputbar .ns-send {
   position: absolute; right: 16px; top: 16px; height: 32px; padding: 0 14px; font: 800 13px/1 var(--display); letter-spacing: .08em; text-transform: uppercase;
-  background: var(--pink); color: #fff; border: 2px solid var(--ink); border-radius: 3px; transform: rotate(-2deg);
+  background: var(--pink-ink); color: #fff; border: 2px solid var(--ink); border-radius: 3px; transform: rotate(-2deg);
 }
-#agent-app .ns-inputbar .ns-send:hover:not(:disabled) { background: var(--pink-ink); }
+#agent-app .ns-inputbar .ns-send:hover:not(:disabled) { background: #962541; }
+.tool.primary:hover { background: #962541; }
 #agent-app .ns-inputbar .ns-send.ns-send-steering { background: var(--teal); }
 #agent-app #ns-newchat { order: 3; margin-left: auto !important; border: 0 !important; padding: 2px 0; font: 600 12px/1 var(--display); text-decoration: underline dotted; text-underline-offset: 3px; color: var(--muted) !important; }
 
