@@ -19,6 +19,7 @@
         "You have some free time. What do you want to do?",
         "Go visit the Gull Market and bring me back something!",
         "Write in your journal about today.",
+        "What are you into lately? Draw me something about it!",
         "Can you order me a pizza?"
       ]
     }
@@ -85,7 +86,11 @@
       "build",
       "remove_building",
       "set_sail",
-      "come_home"
+      "come_home",
+      "new_interest",
+      "note_interest",
+      "draw",
+      "make_stamp"
     ]
   }
 }

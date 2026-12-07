@@ -41,7 +41,9 @@ test("state files keep number lists on one line", () => {
 });
 
 test("arguments and nudges", () => {
-  assert.deepEqual(parseArgs(["--ollama", "x", "--dry-run"]), { ollama: "x", dryRun: true, nudge: null });
+  assert.deepEqual(parseArgs(["--ollama", "x", "--dry-run"]), { ollama: "x", dryRun: true, nudge: null, plan: null });
+  assert.equal(parseArgs(["--plan", "explore"]).plan, "explore");
+  assert.throws(() => parseArgs(["--plan", "nap"]));
   assert.throws(() => parseArgs(["--key", "secret"]));
   assert.ok(NUDGES.length >= 3);
 });

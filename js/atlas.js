@@ -104,7 +104,8 @@ export class Atlas {
     } catch {
       // Storage full or off: the sighting shows for this visit only.
     }
-    out.textContent = `Charted ${result.card.brand}. It's in your sightings below.`;
+    out.textContent = `Charted ${result.card.brand}. It's in your sightings below. Pic peeked at it too, and might get an idea from it next time he thinks.`;
+    this.page.instinct?.(`Pic peeked at ${result.card.brand}'s agent card over your shoulder.`);
     this.render(result.card);
   }
 
@@ -136,6 +137,31 @@ export class Atlas {
       sl.append(this.cardEl({ title: card.brand, ink: "#8a7f86", sub: card.host, about: card.description, result: { ok: true, card }, link: card.address, footer: "Seen from the cove. Pic only visits his neighbor islands." }));
     }
     sl.hidden = !sightings.length;
+    this.renderExplored();
+  }
+
+  /** Sites Pic read while exploring the community list, newest first. */
+  renderExplored() {
+    const box = this.dialog.querySelector("#atlas-explored-box");
+    const ul = this.dialog.querySelector("#atlas-explored");
+    if (!box || !ul) return;
+    const explored = [...(this.page.state.explored || [])].reverse();
+    box.hidden = !explored.length;
+    ul.textContent = "";
+    for (const e of explored) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = e.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = e.name;
+      const meta = document.createElement("span");
+      meta.className = "hint";
+      const day = new Date(e.at).toLocaleDateString([], { month: "short", day: "numeric" });
+      meta.textContent = ` · ${day} · ${e.ok ? "agent card read" : "agent card didn't load"}${e.sparked ? ` · got him into ${e.sparked}` : ""}`;
+      li.append(a, meta);
+      ul.append(li);
+    }
   }
 
   cardEl({ title, ink, sub, about, result, link, footer }) {
