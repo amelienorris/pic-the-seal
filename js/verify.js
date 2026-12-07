@@ -209,9 +209,9 @@ function corsCheck(res, url, origin) {
 /** The stamp text for a result: what the atlas prints on a card. */
 export function stampFor(result) {
   if (!result) return { label: "NOT CHECKED", tone: "muted" };
-  if (result.ok) return { label: "SHIPSHAPE", tone: "ok" };
+  if (result.ok) return { label: "PASSED", tone: "ok" };
   const reached = result.checks?.manifest?.ok === true;
-  return reached ? { label: "NEEDS A LOOK", tone: "warn" } : { label: "NO ANSWER", tone: "bad" };
+  return reached ? { label: "ISSUES FOUND", tone: "warn" } : { label: "UNREACHABLE", tone: "bad" };
 }
 
 /** A small copy of a result for state/pic_state.json: no headers, no bodies. */

@@ -29,7 +29,7 @@ test("a healthy site passes all four checks, from a folder or a network address"
     const r = await verifySite(address, { fetch: fakeSite(healthy()), origin: "https://caller.example" });
     assert.equal(r.ok, true, `${address}: ${r.note}`);
     assert.equal(r.front_man, "pic");
-    assert.equal(stampFor(r).label, "SHIPSHAPE");
+    assert.equal(stampFor(r).label, "PASSED");
   }
 });
 
@@ -49,7 +49,7 @@ test("a manifest other sites can't read fails the CORS check", async () => {
   const r = await verifySite("https://s.example/app/", { fetch: fakeSite(files), origin: "https://caller.example" });
   assert.equal(r.ok, false);
   assert.equal(r.checks.cors.ok, false);
-  assert.equal(stampFor(r).label, "NEEDS A LOOK");
+  assert.equal(stampFor(r).label, "ISSUES FOUND");
 });
 
 test("a broken network file or a missing front agent is caught", async () => {
@@ -67,7 +67,7 @@ test("a broken network file or a missing front agent is caught", async () => {
 test("no site, plain http and odd addresses get a plain answer", async () => {
   const none = await verifySite("https://gone.example/", { fetch: fakeSite({}) });
   assert.equal(none.ok, false);
-  assert.equal(stampFor(none).label, "NO ANSWER");
+  assert.equal(stampFor(none).label, "UNREACHABLE");
   assert.ok(siteTarget("http://partner.example/").error);
   assert.ok(siteTarget("not a url").error);
   assert.equal(siteTarget("http://localhost:8080/").manifestUrl, "http://localhost:8080/agent-manifest.json");

@@ -31,7 +31,7 @@ export function buildAgentCard(manifest) {
   const partnerUrl = new URL(net.name, SITE).href;
   return {
     name: manifest.brand,
-    description: `${net.description} Pic is an agentic website on the open agentic web. Other agentic sites can list ${partnerUrl} as a partner; the call runs in the caller's browser on the caller's own model key.`,
+    description: `${net.description} Other agentic sites can list ${partnerUrl} as a partner; the call runs in the caller's browser on the caller's own model key.`,
     version: "1.0.0",
     url: SITE,
     supportedInterfaces: [
@@ -50,38 +50,38 @@ export function buildAgentCard(manifest) {
     skills: [
       {
         id: "chat",
-        name: "Chat with Pic",
-        description: "Talk with Pic, a harbor seal character. He answers in character and only from what's really in his cove.",
-        tags: ["character", "chat"],
+        name: "Ask about the cove",
+        description: "Ask Pic what is happening in the cove: his mood, his journal, the buildings and recent trips. Answers come only from the cove's current state.",
+        tags: ["chat", "website-agent"],
         examples: pick(/how are you|free time/i),
       },
       {
         id: "cove",
-        name: "Move around the cove",
-        description: "On Pic's own site, ask Pic to go places, do tricks, eat a tossed fish or write in his journal. He moves in the 3D cove.",
+        name: "Act on the cove",
+        description: "On Pic's own site, send Pic to a place, have him do a trick, toss him a fish or have him write a journal entry. The 3D cove updates to match.",
         tags: ["3d-world", "website-actions"],
         examples: pick(/tide pools|sardine|journal/i),
       },
       {
         id: "build",
-        name: "Build something",
-        description: "On Pic's own site, ask Pic to design a small building from simple shapes. The site checks every design before it appears.",
+        name: "Build a structure",
+        description: "On Pic's own site, have Pic design a small building from simple shapes. The site validates every design before it appears.",
         tags: ["3d-world", "building"],
         examples: pick(/build/i),
       },
       {
         id: "island_trips",
-        name: "Visit neighbor islands",
-        description: "Pic swims to a neighbor island (each its own agentic website), asks its agent, and comes home with a souvenir.",
+        name: "Visit neighbor sites",
+        description: "Pic calls one of three neighbor island sites (each its own agentic website), asks its agent, and records what it returned.",
         tags: ["agent-to-agent", "partners"],
         examples: pick(/visit/i),
       },
       {
         id: "pic_news",
-        name: "Ask how Pic is doing (from other sites)",
+        name: "Read Pic's status (from other sites)",
         description: "Other agentic sites that list Pic as a partner can read his news: mood, newest journal entries, buildings and island trips. Read-only; they can't move him or build.",
         tags: ["agent-to-agent", "read-only"],
-        examples: ["How is Pic doing today?"],
+        examples: ["What has Pic been up to?"],
       },
     ],
     // Not part of A2A: pointers to the files the open agentic web spec uses.

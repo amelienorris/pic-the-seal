@@ -1,6 +1,6 @@
 {
   "name": "Pic the seal",
-  "description": "Pic is a harbor seal who lives in a little 3D cove. Chat with him, send him places, toss him a fish, or ask him to build something. Pic is an agentic website on the open agentic web. Other agentic sites can list https://amelienorris.github.io/pic-the-seal/pic_the_seal as a partner; the call runs in the caller's browser on the caller's own model key.",
+  "description": "Pic's Cove, a small 3D website run by its agent, Pic. Ask what's happening in the cove, send Pic somewhere, have him build something, read his journal, or have him visit the neighbor island sites. Other agentic sites can list https://amelienorris.github.io/pic-the-seal/pic_the_seal as a partner; the call runs in the caller's browser on the caller's own model key.",
   "version": "1.0.0",
   "url": "https://amelienorris.github.io/pic-the-seal/",
   "supportedInterfaces": [
@@ -29,11 +29,11 @@
   "skills": [
     {
       "id": "chat",
-      "name": "Chat with Pic",
-      "description": "Talk with Pic, a harbor seal character. He answers in character and only from what's really in his cove.",
+      "name": "Ask about the cove",
+      "description": "Ask Pic what is happening in the cove: his mood, his journal, the buildings and recent trips. Answers come only from the cove's current state.",
       "tags": [
-        "character",
-        "chat"
+        "chat",
+        "website-agent"
       ],
       "examples": [
         "Hi Pic! How are you feeling today?",
@@ -42,8 +42,8 @@
     },
     {
       "id": "cove",
-      "name": "Move around the cove",
-      "description": "On Pic's own site, ask Pic to go places, do tricks, eat a tossed fish or write in his journal. He moves in the 3D cove.",
+      "name": "Act on the cove",
+      "description": "On Pic's own site, send Pic to a place, have him do a trick, toss him a fish or have him write a journal entry. The 3D cove updates to match.",
       "tags": [
         "3d-world",
         "website-actions"
@@ -56,8 +56,8 @@
     },
     {
       "id": "build",
-      "name": "Build something",
-      "description": "On Pic's own site, ask Pic to design a small building from simple shapes. The site checks every design before it appears.",
+      "name": "Build a structure",
+      "description": "On Pic's own site, have Pic design a small building from simple shapes. The site validates every design before it appears.",
       "tags": [
         "3d-world",
         "building"
@@ -68,8 +68,8 @@
     },
     {
       "id": "island_trips",
-      "name": "Visit neighbor islands",
-      "description": "Pic swims to a neighbor island (each its own agentic website), asks its agent, and comes home with a souvenir.",
+      "name": "Visit neighbor sites",
+      "description": "Pic calls one of three neighbor island sites (each its own agentic website), asks its agent, and records what it returned.",
       "tags": [
         "agent-to-agent",
         "partners"
@@ -80,14 +80,14 @@
     },
     {
       "id": "pic_news",
-      "name": "Ask how Pic is doing (from other sites)",
+      "name": "Read Pic's status (from other sites)",
       "description": "Other agentic sites that list Pic as a partner can read his news: mood, newest journal entries, buildings and island trips. Read-only; they can't move him or build.",
       "tags": [
         "agent-to-agent",
         "read-only"
       ],
       "examples": [
-        "How is Pic doing today?"
+        "What has Pic been up to?"
       ]
     }
   ],

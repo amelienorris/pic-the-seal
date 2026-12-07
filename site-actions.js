@@ -10,6 +10,8 @@ import { App } from "./js/app.js";
 import { PLACES, TRICKS } from "./js/world/world.js";
 import { LOTS, INKS, SHAPES, LIMITS } from "./js/world/buildings.js";
 import { ISLANDS } from "./js/world/islands.js";
+import { SKETCH } from "./js/sketch.js";
+import { LIMITS as INTEREST_LIMITS } from "./js/interests.js";
 
 const vec3 = (description, min, max) => ({
   type: "array",
@@ -18,6 +20,35 @@ const vec3 = (description, min, max) => ({
   items: { type: "number", minimum: min, maximum: max },
   description,
 });
+
+const INTEREST_PARAM = { type: "string", maxLength: 48, description: "Optional: the id of one of Pic's interests (interests.active) this is about. It deepens that interest." };
+const point = (description) => ({ type: "array", minItems: 2, maxItems: 2, items: { type: "number", minimum: 0, maximum: SKETCH.size }, description });
+
+/** One sketchbook mark. Stamps are allowed in drawings, not inside other stamps. */
+function markSchema(allowStamp) {
+  return {
+    type: "object",
+    additionalProperties: false,
+    required: ["kind"],
+    properties: {
+      kind: { type: "string", enum: allowStamp ? ["line", "circle", "rect", "path", "stamp"] : ["line", "circle", "rect", "path"], description: "line (from, to); circle (at, r); rect (at = top-left, size); path (points, closed)" + (allowStamp ? "; stamp (stamp, at = center, scale)." : ".") },
+      ink: { type: "string", enum: Object.keys(INKS), description: "Color. Not used by stamps." },
+      width: { type: "number", minimum: 0.5, maximum: 8, description: "Optional line width (default 2)." },
+      fill: { type: "boolean", description: "Optional: fill circles, rects and closed paths." },
+      from: point("line start [x, y]"),
+      to: point("line end [x, y]"),
+      at: point("[x, y]"),
+      r: { type: "number", minimum: 0.5, maximum: 50, description: "circle radius" },
+      size: { type: "array", minItems: 2, maxItems: 2, items: { type: "number", minimum: 0.5, maximum: SKETCH.size }, description: "rect [width, height]" },
+      points: { type: "array", minItems: 2, maxItems: SKETCH.points, items: point("[x, y]"), description: "path points" },
+      closed: { type: "boolean", description: "path: join the last point to the first" },
+      ...(allowStamp ? {
+        stamp: { type: "string", maxLength: SKETCH.stampNameLength, description: "The name of one of Pic's stamps (sketchbook.your_stamps)." },
+        scale: { type: "number", minimum: 0.2, maximum: 2, description: "Stamp size: 1 fills the page, 0.3 is small." },
+      } : {}),
+    },
+  };
+}
 
 class SiteActions {
   static registerActions(actions) {
@@ -30,12 +61,16 @@ class SiteActions {
     actions.register(SiteActions.removeBuilding());
     actions.register(SiteActions.setSail());
     actions.register(SiteActions.comeHome());
+    actions.register(SiteActions.newInterest());
+    actions.register(SiteActions.noteInterest());
+    actions.register(SiteActions.draw());
+    actions.register(SiteActions.makeStamp());
   }
 
   static readState() {
     return {
       name: "get_cove_state",
-      description: "Read Pic's world right now: the time in the cove, what Pic is doing and where, his mood (0 to 10) and favorite things, the places he can go, his tricks, the building lots (which are free), the shapes and inks he can build with and their limits, his buildings, his latest journal entries and the latest offerings from visitors. Changes nothing. Call it at the start of every turn: Pic also moves on his own, and the visitor can use the page.",
+      description: "Read Pic's world right now: the time in the cove, what Pic is doing and where, his mood (0 to 10) and favorite things, his special interests (with what to do next for each), his sketchbook and stamps, any agentic site he found while exploring, the places he can go, his tricks, the building lots (which are free), the shapes and inks he can build with and their limits, his buildings, his latest journal entries and the latest offerings from visitors. Changes nothing. Call it at the start of every turn: Pic also moves on his own, and the visitor can use the page.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.getState(),
@@ -109,9 +144,10 @@ class SiteActions {
           text: { type: "string", minLength: 10, maxLength: 600, description: "The entry, 2 to 5 short sentences, first person, as Pic." },
           souvenir: { type: "string", maxLength: 30, description: "Optional: one small thing Pic keeps from the moment, like 'a striped pebble'." },
           place: { type: "string", enum: Object.keys(PLACES), description: "Optional: where it happened. Defaults to where Pic is." },
+          interest: INTEREST_PARAM,
         },
       },
-      execute: (args) => App.page.writeJournal(args.text, args.souvenir, args.place),
+      execute: (args) => App.page.writeJournal(args.text, args.souvenir, args.place, args.interest),
     };
   }
 
@@ -128,6 +164,7 @@ class SiteActions {
           name: { type: "string", minLength: 1, maxLength: LIMITS.nameLength, description: "The building's name, chosen by Pic." },
           lot: { type: "string", enum: Object.keys(LOTS), description: "A free lot id from website_get_cove_state." },
           note: { type: "string", maxLength: LIMITS.noteLength, description: "Optional: what it is for, in Pic's words." },
+          interest: INTEREST_PARAM,
           parts: {
             type: "array",
             minItems: 1,
@@ -185,6 +222,83 @@ class SiteActions {
         },
       },
       execute: (args) => App.page.comeHome(args.island, args.souvenir, args.story),
+    };
+  }
+
+  static newInterest() {
+    return {
+      name: "new_interest",
+      description: `Pic gets really into something new: a special interest, like trains or sea glass. Use it when something truly grabs him: a site he found while exploring (found_while_exploring), an island trip, a visitor's word, or his own idea. He can be into ${INTEREST_LIMITS.active} things at once; a new one makes the one he thought about least fade. Returns the interest and what to do next to get deeper into it.`,
+      effect: "write",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["topic", "spark"],
+        properties: {
+          topic: { type: "string", minLength: 2, maxLength: INTEREST_LIMITS.topicLength, description: "A word or two, like \"trains\", \"night markets\" or \"knots\". Not a sentence." },
+          spark: { type: "string", maxLength: INTEREST_LIMITS.sparkLength, description: "How it started, in a short phrase in Pic's voice, like \"saw a site where every food stall has its own agent\"." },
+          inspired_by: { type: "string", maxLength: 300, description: "Optional: the link of the agentic site that gave him the idea (found_while_exploring.link or explored_sites), or an island id." },
+        },
+      },
+      execute: (args) => App.page.newInterest(args.topic, args.spark, args.inspired_by),
+    };
+  }
+
+  static noteInterest() {
+    return {
+      name: "note_interest",
+      description: "Pic saves something he learned, noticed or wondered about one of his interests. Only things that really came up: a tool result, an island's reply, the cove, or the conversation. Each note deepens the interest; enough of them unlock drawing tools and selling art. Returns the interest's stage.",
+      effect: "write",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["interest", "note"],
+        properties: {
+          interest: { type: "string", maxLength: 48, description: "The interest id from interests.active." },
+          note: { type: "string", minLength: 4, maxLength: INTEREST_LIMITS.noteLength, description: "One short sentence, first person, as Pic." },
+        },
+      },
+      execute: (args) => App.page.noteInterest(args.interest, args.note),
+    };
+  }
+
+  static draw() {
+    return {
+      name: "draw",
+      description: `Pic draws a picture in his sketchbook, on a ${SKETCH.size} by ${SKETCH.size} page (x right, y down, cream paper), with up to ${SKETCH.marks} marks in the cove's inks. He can use his own stamps as marks. Drawing about an interest deepens it. Once he's a superfan of the interest he may set a price in fish, and visitors can trade for it in his gallery. Returns the drawing, or ok false with a reason.`,
+      effect: "write",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["title", "marks"],
+        properties: {
+          title: { type: "string", minLength: 1, maxLength: SKETCH.titleLength, description: "The drawing's title, chosen by Pic." },
+          note: { type: "string", maxLength: SKETCH.noteLength, description: "Optional: a line about it, in Pic's voice." },
+          interest: INTEREST_PARAM,
+          price: { type: "string", maxLength: SKETCH.priceLength, description: "Optional, superfans only: a price in fish, like \"2 sardines\"." },
+          marks: { type: "array", minItems: 1, maxItems: SKETCH.marks, items: markSchema(true), description: "The marks, back to front." },
+        },
+      },
+      execute: (args) => App.page.draw(args),
+    };
+  }
+
+  static makeStamp() {
+    return {
+      name: "make_stamp",
+      description: `Pic makes his own drawing tool: a named stamp (up to ${SKETCH.stampMarks} marks on its own ${SKETCH.size} by ${SKETCH.size} page, centered on 50, 50) that he can place in any later drawing at any size. He needs an interest at "making things" first. A stamp with the same name replaces the old one. Returns how to use it.`,
+      effect: "write",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["name", "marks"],
+        properties: {
+          name: { type: "string", minLength: 1, maxLength: SKETCH.stampNameLength, description: "A short name, like \"little train\"." },
+          interest: INTEREST_PARAM,
+          marks: { type: "array", minItems: 1, maxItems: SKETCH.stampMarks, items: markSchema(false), description: "The stamp's marks." },
+        },
+      },
+      execute: (args) => App.page.makeStamp(args),
     };
   }
 
