@@ -1,0 +1,12 @@
+{
+  "name": "pic-the-seal",
+  "private": true,
+  "type": "module",
+  "description": "Pic, a harbor seal who lives in a 3D cove on the open agentic web.",
+  "scripts": {
+    "build:network": "node tools/agentify/scripts/build_network.mjs pic_the_seal.hocon --manifest agent-manifest.json",
+    "test": "node --import ./tests/three-hook.mjs --test \"tests/*.test.mjs\"",
+    "serve": "node tools/agentify/scripts/serve_site.mjs . --port 8080"
+  },
+  "engines": { "node": ">=22" }
+}

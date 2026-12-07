@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "pic_the_seal"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

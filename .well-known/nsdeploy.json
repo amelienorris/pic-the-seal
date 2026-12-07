@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "pic_the_seal",
+      "front_man": "pic",
+      "aliases": [
+        "pic_the_seal",
+        "pic"
+      ],
+      "url": "pic_the_seal"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

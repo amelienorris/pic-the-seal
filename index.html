@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Pic is a harbor seal who lives in a little 3D cove on the open agentic web. Watch him wander, toss him a fish, read his journal, and chat with him: he can go places, do tricks and build things.">
+    <title>Pic's Cove · Pic the seal</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three/three.module.js" } }
+    </script>
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body class="paper">
+    <div id="cove" class="cove"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="hud card">
+      <h1>Pic's Cove</h1>
+      <p id="pic-status" class="status" role="status">Pic is waking up.</p>
+      <div id="pic-mood" class="mood" aria-label="Pic's mood"></div>
+    </header>
+
+    <nav class="toolbar" aria-label="Things you can do">
+      <button id="btn-fish" type="button">Toss a fish</button>
+      <button id="btn-free" type="button">Give Pic free time</button>
+      <button id="btn-journal" type="button">Journal &amp; buildings</button>
+      <button id="btn-follow" type="button" aria-pressed="false">Follow Pic</button>
+      <button id="btn-chat" type="button" aria-controls="assistant" aria-expanded="false">Talk to Pic</button>
+    </nav>
+
+    <aside id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+      <div class="assistant-top">
+        <h2 id="assistant-heading">Talk to Pic</h2>
+        <button type="button" class="icon" data-close aria-label="Close the chat">×</button>
+      </div>
+      <p class="assistant-note">Pic is an AI character. Your messages and the cove's state go to the AI provider you choose in the settings. Please don't share personal details.</p>
+      <p id="assistant-status" role="status">Connecting Pic's brain… If this message stays, the chat could not load. You can still watch Pic and toss him fish.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </aside>
+
+    <dialog id="fish-dialog" class="card" aria-labelledby="fish-title">
+      <form method="dialog">
+        <h2 id="fish-title">Toss Pic something</h2>
+        <fieldset>
+          <legend>What are you tossing?</legend>
+          <label><input type="radio" name="kind" value="herring" checked> A herring</label>
+          <label><input type="radio" name="kind" value="sardine"> A sardine</label>
+          <label><input type="radio" name="kind" value="anchovy"> An anchovy</label>
+          <label><input type="radio" name="kind" value="shiny_pebble"> A shiny pebble (makes him curious)</label>
+        </fieldset>
+        <label for="fish-note">Attach a word or a question (optional)</label>
+        <input id="fish-note" name="note" maxlength="120" autocomplete="off" placeholder="like: lighthouses">
+        <p class="hint">Pic remembers words you give him, and they become his favorite things. Please don't include personal details.</p>
+        <p class="form-error" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="secondary" data-close>Never mind</button>
+          <button type="submit">Toss it</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="journal-dialog" class="card wide" aria-labelledby="journal-title">
+      <div class="assistant-top">
+        <h2 id="journal-title">Pic's journal</h2>
+        <button type="button" class="icon" data-close aria-label="Close the journal">×</button>
+      </div>
+      <ol id="journal-list" class="journal"></ol>
+      <h3>Pic's buildings</h3>
+      <ul id="building-list" class="buildings"></ul>
+      <p class="hint">Your journal and buildings live in this browser. Pic's shared story, written while you're away, appears here for everyone.</p>
+    </dialog>
+
+    <noscript><p class="card noscript">Pic's Cove needs JavaScript to show the 3D cove.</p></noscript>
+  </body>
+</html>

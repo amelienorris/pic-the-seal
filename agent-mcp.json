@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "pic_the_seal",
+  "front_man": "pic",
+  "available": false,
+  "reason": "This is a static bundle; a public MCP facade requires an application host."
+}

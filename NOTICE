@@ -1,0 +1,17 @@
+Pic the seal
+Copyright 2026 Amelie Norris
+
+This project is licensed under the Apache License 2.0 (see LICENSE).
+
+It includes third-party software:
+
+- runtime/ is the browser agent runtime from the agentify-website skill in
+  cognizant-ai-labs/agentic-web (a patched copy of nsdeploy's runtime), Apache License 2.0.
+  See runtime/LICENSE.txt and runtime/README.md. It is copied unchanged.
+- tools/agentify/ holds the build and serve scripts and templates from the same skill,
+  Apache License 2.0. See tools/agentify/LICENSE.txt.
+- vendor/three/ is three.js r187 (three.module.js, three.core.js and OrbitControls.js),
+  MIT License. See vendor/three/LICENSE.
+
+All 3D art in Pic's Cove (Pic, the cove, buildings) is generated from this project's own
+code in js/world/. No third-party models, textures, fonts or music are used.

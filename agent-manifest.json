@@ -1,0 +1,86 @@
+{
+  "brand": "Pic the seal",
+  "networks": [
+    {
+      "name": "pic_the_seal",
+      "front_man": "pic",
+      "hocon": "./pic_the_seal.network.json",
+      "description": "Pic is a harbor seal who lives in a little 3D cove. Chat with him, send him places, toss him a fish, or ask him to build something.",
+      "tags": [
+        "agentified-website",
+        "character",
+        "3d-world"
+      ],
+      "sample_queries": [
+        "Hi Pic! How are you feeling today?",
+        "Can you go check on the tide pools?",
+        "Here's a sardine for you. The word is 'lighthouse'.",
+        "Build yourself a cozy little house on the east dune.",
+        "You have some free time. What do you want to do?",
+        "Write in your journal about today.",
+        "Can you order me a pizza?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only for now. Trips to partner sites come later."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "pic_the_seal",
+    "front_man": "pic",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2c3557"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "pic_the_seal",
+        "front_man": "pic",
+        "aliases": [
+          "pic_the_seal",
+          "pic"
+        ],
+        "url": "pic_the_seal"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_cove_state",
+      "go_to_place",
+      "do_trick",
+      "toss_fish",
+      "write_journal",
+      "build",
+      "remove_building"
+    ]
+  }
+}
