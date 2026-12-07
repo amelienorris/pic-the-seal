@@ -19,7 +19,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkDesign, LIMITS } from "../../js/world/buildings.js";
-import { ISLANDS, HOSTED_ORIGIN } from "../../js/world/islands.js";
+import { ISLANDS } from "../../js/world/islands.js";
 import { verifySite, compactResult } from "../../js/verify.js";
 import { checkInterest, cleanSite, activeInterests, settleInterests, stageOf, findInterest, plain, SPARKS, LIMITS as INTEREST_LIMITS } from "../../js/interests.js";
 import { checkDrawing, checkStamp, SKETCH } from "../../js/sketch.js";
@@ -35,8 +35,9 @@ const MAX_TRIPS = 40;
 const ATTEMPTS = 3;
 const FALLBACK_MODEL = "alibaba/qwen3.8-flash";
 const MAX_SITE_CHECKS = 24;
-// Pic's own public site, as other sites reach it.
-const PIC_SITE = `${HOSTED_ORIGIN}/pic-the-seal/`;
+// Pic's own public site, as other sites reach it. The islands live on a site of their own.
+const PIC_SITE = "https://amelienorris.github.io/pic-the-seal/";
+const PIC_ORIGIN = new URL(PIC_SITE).origin;
 const RETRYABLE = /HTTP 5\d\d|HTTP 429|upstream|overloaded|timeout|rate/i;
 
 /** Free-time nudges, picked by the hour so runs vary. Pic still decides for himself. */
@@ -228,7 +229,7 @@ export function sitesToCheck() {
 export async function checkSites(sites, previous = [], options = {}) {
   const fresh = [];
   for (const address of sites) {
-    const r = await verifySite(address, { origin: HOSTED_ORIGIN, ...options }).catch((e) => ({
+    const r = await verifySite(address, { origin: PIC_ORIGIN, ...options }).catch((e) => ({
       ok: false, address, checked_at: new Date().toISOString(), network: "", front_man: "",
       checks: { manifest: { ok: null }, cors: { ok: null }, network: { ok: null }, front: { ok: null } }, note: `The check failed: ${e.message}`,
     }));

@@ -37,9 +37,9 @@
 
     # The names the consent card shows for Pic's neighbor islands (islands/islands.json).
     "link_labels": {
-        "https://amelienorris.github.io/pic-the-seal/islands/tidewater_library/tidewater_library": "Tidewater Library",
-        "https://amelienorris.github.io/pic-the-seal/islands/gull_market/gull_market": "Gull Market",
-        "https://amelienorris.github.io/pic-the-seal/islands/otter_observatory/otter_observatory": "Otter Observatory"
+        "https://pic-islands.pages.dev/islands/tidewater_library/tidewater_library": "Tidewater Library",
+        "https://pic-islands.pages.dev/islands/gull_market/gull_market": "Gull Market",
+        "https://pic-islands.pages.dev/islands/otter_observatory/otter_observatory": "Otter Observatory"
     },
 
     "cruse": {
@@ -70,7 +70,7 @@ Building (website_build):
 """,
 
             "trip_guide": """
-Trips: three neighbor islands are real websites with agents of their own (islands in website_get_cove_state). Visit when asked, or in free time when curious. Tools: pic_the_seal_islands_tidewater_library_tidewater_library is Tidewater Library, pic_the_seal_islands_gull_market_gull_market is Gull Market, pic_the_seal_islands_otter_observatory_otter_observatory is Otter Observatory.
+Trips: three neighbor islands are real websites with agents of their own (islands in website_get_cove_state). Visit when asked, or in free time when curious. Tools: islands_tidewater_library_tidewater_library is Tidewater Library, islands_gull_market_gull_market is Gull Market, islands_otter_observatory_otter_observatory is Otter Observatory.
 A trip is three steps, one island per visitor message: website_set_sail; then the island's tool, with one short friendly request in your voice; then website_come_home with the souvenir from the reply's last "SOUVENIR:" line and a one or two sentence story based only on the reply. If the visit failed, still come home, without a souvenir.
 """,
 
@@ -128,9 +128,9 @@ Safety:
 {cruse_rules}
 """,
             "tools": [
-                "https://amelienorris.github.io/pic-the-seal/islands/tidewater_library/tidewater_library",
-                "https://amelienorris.github.io/pic-the-seal/islands/gull_market/gull_market",
-                "https://amelienorris.github.io/pic-the-seal/islands/otter_observatory/otter_observatory"
+                "https://pic-islands.pages.dev/islands/tidewater_library/tidewater_library",
+                "https://pic-islands.pages.dev/islands/gull_market/gull_market",
+                "https://pic-islands.pages.dev/islands/otter_observatory/otter_observatory"
             ]
         }
     ]
