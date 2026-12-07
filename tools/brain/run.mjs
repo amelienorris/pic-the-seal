@@ -19,6 +19,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkDesign, LIMITS } from "../../js/world/buildings.js";
+import { ISLANDS, HOSTED_ORIGIN } from "../../js/world/islands.js";
+import { verifySite, compactResult } from "../../js/verify.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const STATE_FILE = path.join(ROOT, "state", "pic_state.json");
@@ -29,6 +31,9 @@ const MAX_JOURNAL = 60;
 const MAX_TRIPS = 40;
 const ATTEMPTS = 3;
 const FALLBACK_MODEL = "alibaba/qwen3.8-flash";
+const MAX_SITE_CHECKS = 24;
+// Pic's own public site, as other sites reach it.
+const PIC_SITE = `${HOSTED_ORIGIN}/pic-the-seal/`;
 const RETRYABLE = /HTTP 5\d\d|HTTP 429|upstream|overloaded|timeout|rate/i;
 
 /** Free-time nudges, picked by the hour so runs vary. Pic still decides for himself. */
@@ -79,6 +84,36 @@ export function mergeCanon(canon, after, run) {
   next.last_run = { at: run.at, model: run.model, steps: run.steps.slice(0, 16) };
   next.updated_at = run.at;
   return next;
+}
+
+/** The sites Pic checks in his free time: his own site and his neighbor islands. */
+export function sitesToCheck() {
+  return [PIC_SITE, ...Object.values(ISLANDS).map((i) => i.page)];
+}
+
+/**
+ * Check each site read-only, as another site's browser would (js/verify.js), and keep the
+ * newest result per address. It sends an Origin header and nothing else: no key, no
+ * visitor words, no cookies. A site that can't be reached just gets a "no answer" stamp.
+ *
+ * :param sites: Addresses to check.
+ * :param previous: The state's current site_checks.
+ * :param options: Passed to verifySite (fetch, now), for tests.
+ * :return: {checks, lines}: the new site_checks list and one line per site for the log.
+ */
+export async function checkSites(sites, previous = [], options = {}) {
+  const fresh = [];
+  for (const address of sites) {
+    const r = await verifySite(address, { origin: HOSTED_ORIGIN, ...options }).catch((e) => ({
+      ok: false, address, checked_at: new Date().toISOString(), network: "", front_man: "",
+      checks: { manifest: { ok: null }, cors: { ok: null }, network: { ok: null }, front: { ok: null } }, note: `The check failed: ${e.message}`,
+    }));
+    fresh.push(compactResult(r));
+  }
+  const seen = new Set(fresh.map((c) => c.address));
+  const checks = [...fresh, ...(previous || []).filter((c) => c && !seen.has(c.address))].slice(0, MAX_SITE_CHECKS);
+  const lines = fresh.map((c) => `Checked ${c.address}: ${c.ok ? "shipshape" : c.note}`);
+  return { checks, lines };
 }
 
 /** JSON with short number lists on one line, so building designs stay readable in diffs. */
@@ -225,6 +260,15 @@ async function main() {
     if (result.end.status !== "ok") throw new Error(`Pic's turn did not finish: ${result.end.status} ${result.end.error || ""}`);
     const canon = JSON.parse(await readFile(STATE_FILE, "utf8"));
     const next = mergeCanon(canon, result.state, { at: new Date().toISOString(), model: result.model || "the network's default model", steps: result.steps });
+    // Pic checks his own site and his neighbors' while he's out. Read-only, and a failure
+    // here never stops his story from saving.
+    try {
+      const { checks, lines } = await checkSites(sitesToCheck(), canon.site_checks);
+      next.site_checks = checks;
+      for (const l of lines) console.log(`  ${l}`);
+    } catch (e) {
+      console.log(`Site checks skipped: ${e.message}`);
+    }
     const added = next.journal.length - canon.journal.length;
     console.log(`Journal +${added}, buildings ${canon.buildings.length} -> ${next.buildings.length}, trips ${(canon.trips || []).length} -> ${next.trips.length}`);
     if (opts.dryRun) console.log("Dry run: state/pic_state.json not changed.");

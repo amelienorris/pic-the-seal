@@ -6,6 +6,7 @@
 // address: the atlas reads its card and shows it as a sighting. Pic only visits the
 // islands his network lists, so a sighting is never contacted by the agent.
 import { ISLANDS } from "./world/islands.js";
+import { verifySite, stampFor } from "./verify.js";
 
 const SIGHTINGS_KEY = "pic-atlas-sightings-v1";
 const MAX_SIGHTINGS = 8;
@@ -62,6 +63,7 @@ export class Atlas {
     this.page = page;
     this.dialog = document.querySelector("#atlas-dialog");
     this.cards = new Map(); // island id -> card result
+    this.checks = new Map(); // address -> site check result (js/verify.js), this visit only
     if (!this.dialog) return;
     document.querySelector("#btn-atlas")?.addEventListener("click", () => this.open());
     this.dialog.querySelector("[data-close]").addEventListener("click", () => this.dialog.close());
@@ -87,6 +89,23 @@ export class Atlas {
       if (!this.cards.has(island.id)) this.cards.set(island.id, await readAgentCard(island.page));
     }));
     this.render();
+    await Promise.all([...Object.values(ISLANDS).map((i) => i.page), ...this.sightings().map((s) => s.address)].map((a) => this.check(a)));
+    this.render();
+  }
+
+  /** Run the site check once per address per visit. It reads public files only. */
+  async check(address) {
+    if (this.checks.has(address)) return this.checks.get(address);
+    this.checks.set(address, null);
+    const result = await verifySite(address).catch(() => null);
+    this.checks.set(address, result);
+    return result;
+  }
+
+  /** Pic's newest check of a site from his free time, if he has checked it. */
+  picCheck(address) {
+    const list = (this.page.siteChecks || []).filter((c) => c && c.address === address);
+    return list.sort((a, b) => String(b.checked_at).localeCompare(String(a.checked_at)))[0] || null;
   }
 
   async chart(address) {
@@ -106,6 +125,8 @@ export class Atlas {
     }
     out.textContent = `Charted ${result.card.brand}. It's in your sightings below.`;
     this.render(result.card);
+    await this.check(result.card.address);
+    this.render(result.card);
   }
 
   render(extra) {
@@ -123,6 +144,7 @@ export class Atlas {
         about: island.about,
         result: this.cards.get(island.id),
         link: island.page,
+        address: island.page,
         footer: souvenirs.length
           ? `Pic has visited ${souvenirs.length} time${souvenirs.length === 1 ? "" : "s"}. Souvenirs: ${[...new Set(souvenirs)].join(", ")}.`
           : "Pic hasn't been here yet.",
@@ -133,12 +155,12 @@ export class Atlas {
     const sl = this.dialog.querySelector("#atlas-sightings");
     sl.textContent = "";
     for (const card of sightings) {
-      sl.append(this.cardEl({ title: card.brand, ink: "#8a7f86", sub: card.host, about: card.description, result: { ok: true, card }, link: card.address, footer: "Seen from the cove. Pic only visits his neighbor islands." }));
+      sl.append(this.cardEl({ title: card.brand, ink: "#8a7f86", sub: card.host, about: card.description, result: { ok: true, card }, link: card.address, address: card.address, footer: "Seen from the cove. Pic only visits his neighbor islands." }));
     }
     sl.hidden = !sightings.length;
   }
 
-  cardEl({ title, ink, sub, about, result, link, footer }) {
+  cardEl({ title, ink, sub, about, result, link, address, footer }) {
     const li = document.createElement("li");
     li.className = "atlas-card";
     li.style.setProperty("--card-ink", ink);
@@ -171,11 +193,35 @@ export class Atlas {
       }
     }
     if (!facts.dataset.done) li.append(facts);
+    if (address) li.append(this.stampEl(address));
     const f = document.createElement("p");
     f.className = "atlas-footer";
     f.textContent = footer;
     li.append(f);
     return li;
+  }
+
+  /** The site check stamp: this visit's check, or else Pic's last one from his free time. */
+  stampEl(address) {
+    const p = document.createElement("p");
+    p.className = "atlas-check";
+    const live = this.checks.get(address);
+    const pic = this.picCheck(address);
+    if (live === null || (live === undefined && !pic)) {
+      p.textContent = "Checking the site…";
+      return p;
+    }
+    const result = live || pic;
+    const stamp = document.createElement("span");
+    const { label, tone } = stampFor(result);
+    stamp.className = `atlas-stamp ${tone}`;
+    stamp.textContent = label;
+    const note = document.createElement("span");
+    const when = live ? "Checked just now" : `Pic checked it ${new Date(result.checked_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`;
+    note.textContent = ` ${when}: ${result.note}`;
+    p.append(stamp, note);
+    if (live && pic && pic.ok !== live.ok) p.title = `Pic's last check said: ${pic.note}`;
+    return p;
   }
 
   /** The chart: the cove at the bottom, routes out to each island, bold once traveled. */

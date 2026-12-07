@@ -11,7 +11,9 @@
     "dev:fake-model": "node tools/dev/fake_ollama.mjs",
     "build:islands": "node tools/islands/build_islands.mjs",
     "dev": "node tools/dev/serve_dev.mjs",
-    "brain": "node --import ./tests/three-hook.mjs tools/brain/run.mjs"
+    "brain": "node --import ./tests/three-hook.mjs tools/brain/run.mjs",
+    "build:agent-card": "node tools/agent_card.mjs",
+    "check:site": "node --import ./tests/three-hook.mjs tools/check_site.mjs"
   },
   "engines": {
     "node": ">=22"

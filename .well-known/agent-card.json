@@ -1,0 +1,102 @@
+{
+  "name": "Pic the seal",
+  "description": "Pic is a harbor seal who lives in a little 3D cove. Chat with him, send him places, toss him a fish, or ask him to build something. Pic is an agentic website on the open agentic web. Other agentic sites can list https://amelienorris.github.io/pic-the-seal/pic_the_seal as a partner; the call runs in the caller's browser on the caller's own model key.",
+  "version": "1.0.0",
+  "url": "https://amelienorris.github.io/pic-the-seal/",
+  "supportedInterfaces": [
+    {
+      "url": "https://amelienorris.github.io/pic-the-seal/pic_the_seal",
+      "protocolBinding": "nsdeploy-link/v1",
+      "protocolVersion": "1"
+    }
+  ],
+  "provider": {
+    "organization": "Pic the seal (Open Agentic Web Challenge entry)",
+    "url": "https://github.com/amelienorris/pic-the-seal"
+  },
+  "iconUrl": "https://amelienorris.github.io/pic-the-seal/favicon.svg",
+  "documentationUrl": "https://github.com/amelienorris/pic-the-seal#readme",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "defaultInputModes": [
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "chat",
+      "name": "Chat with Pic",
+      "description": "Talk with Pic, a harbor seal character. He answers in character and only from what's really in his cove.",
+      "tags": [
+        "character",
+        "chat"
+      ],
+      "examples": [
+        "Hi Pic! How are you feeling today?",
+        "You have some free time. What do you want to do?"
+      ]
+    },
+    {
+      "id": "cove",
+      "name": "Move around the cove",
+      "description": "On Pic's own site, ask Pic to go places, do tricks, eat a tossed fish or write in his journal. He moves in the 3D cove.",
+      "tags": [
+        "3d-world",
+        "website-actions"
+      ],
+      "examples": [
+        "Can you go check on the tide pools?",
+        "Here's a sardine for you. The word is 'lighthouse'.",
+        "Write in your journal about today."
+      ]
+    },
+    {
+      "id": "build",
+      "name": "Build something",
+      "description": "On Pic's own site, ask Pic to design a small building from simple shapes. The site checks every design before it appears.",
+      "tags": [
+        "3d-world",
+        "building"
+      ],
+      "examples": [
+        "Build yourself a cozy little house on the east dune."
+      ]
+    },
+    {
+      "id": "island_trips",
+      "name": "Visit neighbor islands",
+      "description": "Pic swims to a neighbor island (each its own agentic website), asks its agent, and comes home with a souvenir.",
+      "tags": [
+        "agent-to-agent",
+        "partners"
+      ],
+      "examples": [
+        "Go visit the Gull Market and bring me back something!"
+      ]
+    },
+    {
+      "id": "pic_news",
+      "name": "Ask how Pic is doing (from other sites)",
+      "description": "Other agentic sites that list Pic as a partner can read his news: mood, newest journal entries, buildings and island trips. Read-only; they can't move him or build.",
+      "tags": [
+        "agent-to-agent",
+        "read-only"
+      ],
+      "examples": [
+        "How is Pic doing today?"
+      ]
+    }
+  ],
+  "x-agentic-web": {
+    "manifest": "https://amelienorris.github.io/pic-the-seal/agent-manifest.json",
+    "network": "https://amelienorris.github.io/pic-the-seal/pic_the_seal.network.json",
+    "partner_url": "https://amelienorris.github.io/pic-the-seal/pic_the_seal",
+    "front_agent": "pic",
+    "a2a_endpoint": false,
+    "note": "Static site: no A2A JSON-RPC endpoint. Use partner_url from another agentic website."
+  }
+}
