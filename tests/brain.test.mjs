@@ -64,3 +64,26 @@ test("later tries fall back to another model only when none is configured", asyn
   assert.equal(modelForAttempt(2, ""), "alibaba/qwen3.8-flash");
   assert.equal(modelForAttempt(2, "my/model"), "my/model");
 });
+
+test("Pic's free-time site checks keep the newest result per site and send only an Origin", async () => {
+  const { checkSites, sitesToCheck } = await import("../tools/brain/run.mjs");
+  const sites = sitesToCheck();
+  assert.equal(sites[0], "https://amelienorris.github.io/pic-the-seal/");
+  assert.equal(sites.length, 4);
+  const asked = [];
+  const fetch = async (url, opts) => {
+    asked.push(opts);
+    return { ok: false, status: 404, headers: new Map(), text: async () => "" };
+  };
+  const old = [{ address: sites[1], ok: true, checked_at: "2026-01-01T00:00:00Z" }, { address: "https://elsewhere.example/", ok: true }];
+  const { checks, lines } = await checkSites(sites.slice(0, 2), old, { fetch, now: () => new Date("2026-12-07T00:00:00Z") });
+  assert.equal(checks.length, 3);
+  assert.equal(checks[1].address, sites[1]);
+  assert.equal(checks[1].ok, false);
+  assert.equal(checks[2].address, "https://elsewhere.example/");
+  assert.equal(lines.length, 2);
+  for (const o of asked) {
+    assert.equal(o.credentials, "omit");
+    assert.deepEqual(o.headers, { Origin: "https://amelienorris.github.io" });
+  }
+});

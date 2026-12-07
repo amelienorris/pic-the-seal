@@ -109,6 +109,8 @@ export class PicPage {
       if (!res.ok) return;
       const canon = await res.json();
       if (canon.last_run) this.mind?.showLastRun(canon.last_run);
+      // Pic's own site checks from his free time, for the atlas's stamps. Not saved per visitor.
+      this.siteChecks = Array.isArray(canon.site_checks) ? canon.site_checks : [];
       if (!canon.updated_at || canon.updated_at === this.state.canon_updated_at) return;
       const knownJournal = new Set(this.state.journal.map((j) => j.id));
       for (const j of canon.journal || []) if (!knownJournal.has(j.id)) this.state.journal.push({ ...j, by: "canon" });

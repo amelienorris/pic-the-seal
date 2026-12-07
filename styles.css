@@ -225,6 +225,12 @@ a.place-label { display: inline-block; border: 1.5px solid var(--ink); border-ra
 .atlas-card p { margin: 3px 0; font-size: 14px; }
 .atlas-sub { color: var(--muted); font-size: 13px !important; }
 .atlas-facts, .atlas-samples { font-size: 12px !important; color: var(--muted); }
+.atlas-check { font-size: 13px !important; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.atlas-stamp { display: inline-block; transform: rotate(-3deg); border: 2px solid currentColor; border-radius: 4px; padding: 0 6px; font-weight: 800; font-size: 11px; background: #fbf0dc; }
+.atlas-stamp.ok { color: #2f7d5b; }
+.atlas-stamp.warn { color: #b7791f; }
+.atlas-stamp.bad { color: #ef5b77; }
+.atlas-stamp.muted { color: var(--muted); }
 .atlas-footer { font-weight: 700; font-size: 13px !important; }
 .chart-row { display: flex; gap: 8px; margin-top: 6px; }
 .chart-row input { flex: 1; font: inherit; font-size: 15px; padding: 7px 10px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; min-width: 0; }

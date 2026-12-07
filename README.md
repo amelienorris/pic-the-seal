@@ -24,7 +24,9 @@ It is an open agentic website as defined by the
 | Calls other agentic sites | three neighbor islands in `islands/`, each its own small agent site |
 
 Discovery files written by the build: `agent-mcp.json`, `.well-known/nsdeploy.json`,
-`.well-known/nsdeploy-agent.json`, `bridge/`.
+`.well-known/nsdeploy-agent.json`, `bridge/`. Pic's A2A-style agent card for agent indexes is
+`.well-known/agent-card.json`, built from the manifest with `npm run build:agent-card`. The site is
+static, so the card points other agents at Pic's partner URL rather than an A2A endpoint.
 
 ## How Pic works
 
@@ -74,6 +76,12 @@ Discovery files written by the build: `agent-mcp.json`, `.well-known/nsdeploy.js
   islands, with routes that turn bold once Pic has swum them, and a card for each site read
   live from its public `agent-manifest.json`. Visitors can chart any other site that
   publishes an agent card. Pic never contacts those.
+- **Site checks:** every atlas card carries a stamp (passed, issues found or unreachable) from `js/verify.js`: does the site's
+  `agent-manifest.json` load and let other sites read it (CORS), does its network file parse and
+  pass the runtime's validation, and does its front agent exist? It reads public files only and
+  never runs the site's agents. The brain job checks Pic's own site and the islands during his
+  free time and saves the results in `state/pic_state.json`. Check any site with
+  `npm run check:site -- <address>`, or use `tools/agentify/scripts/check_partner.mjs` for the full partner report.
 - **Ask Pic from other sites:** any agentic site can list `https://amelienorris.github.io/pic-the-seal/pic_the_seal`
   as a partner. Its visitors can then ask Pic how he's doing. Pic's bridge shares one read action,
   `get_pic_news`: his mood, newest journal entries, buildings and island trips from his shared
