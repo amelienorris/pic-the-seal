@@ -164,6 +164,10 @@ export class Hud {
     };
     toggle.addEventListener("click", () => setOpen(!panel.classList.contains("open")));
     panel.querySelector("[data-close]").addEventListener("click", () => setOpen(false));
+    // Escape closes the panel when focus is inside it, and hands focus back to its button.
+    panel.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { setOpen(false); toggle.focus(); }
+    });
     if (new URLSearchParams(location.search).get("mind") === "1") setOpen(true);
   }
 

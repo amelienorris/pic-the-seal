@@ -14,36 +14,58 @@
     <script type="module" src="site.js"></script>
   </head>
   <body class="paper">
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2.5 12c3-4.6 8.6-6 13-2.6L20.5 6v12l-5-3.4C11.1 18 5.5 16.6 2.5 12z"/><circle cx="7.5" cy="11" r="1" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5h6.5A2.5 2.5 0 0 1 12 7v13a2 2 0 0 0-2-2H4zM20 4.5h-6.5A2.5 2.5 0 0 0 12 7v13a2 2 0 0 1 2-2h6z"/></symbol>
+      <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5zM9 4v13.5M15 6.5V20"/></symbol>
+      <symbol id="i-think" viewBox="0 0 24 24"><path d="M7 15.5a4 4 0 0 1-.6-7.9A5 5 0 0 1 16 6.2a4 4 0 0 1 1.5 7.7c-.6 1-1.7 1.6-3 1.6z"/><circle cx="6" cy="19" r="1.4"/><circle cx="3.4" cy="21.6" r=".8"/></symbol>
+      <symbol id="i-follow" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11.5L12 4l8.5 7.5M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    </svg>
     <div id="cove" class="cove"></div>
     <div class="grain" aria-hidden="true"></div>
 
     <header class="hud card">
-      <h1>Pic's Cove</h1>
+      <p class="kicker">Harbor seal · field notes</p>
+      <h1 class="riso" data-text="Pic's Cove">Pic's Cove</h1>
       <p id="pic-status" class="status" role="status">Pic is waking up.</p>
       <div id="pic-mood" class="mood" aria-label="Pic's mood"></div>
     </header>
 
     <div class="map-controls" role="group" aria-label="Move around the map">
-      <button id="btn-zoom-in" type="button" class="map-btn" aria-label="Zoom in" title="Zoom in">+</button>
-      <button id="btn-zoom-out" type="button" class="map-btn" aria-label="Zoom out" title="Zoom out">−</button>
-      <button id="btn-recenter" type="button" class="map-btn" aria-label="Back to the whole cove" title="Back to the whole cove">⌂</button>
+      <div class="map-stack">
+      <button id="btn-zoom-in" type="button" class="map-btn" aria-label="Zoom in" title="Zoom in"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
+      <button id="btn-zoom-out" type="button" class="map-btn" aria-label="Zoom out" title="Zoom out"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button>
+      <button id="btn-recenter" type="button" class="map-btn" aria-label="Back to the whole cove" title="Back to the whole cove"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></button>
+      </div>
       <p class="map-hint">Drag to move · scroll or pinch to zoom · right-drag or two fingers to turn</p>
     </div>
 
-    <nav class="toolbar" aria-label="Things you can do">
-      <button id="btn-fish" type="button">Toss a fish</button>
-      <button id="btn-free" type="button">Give Pic free time</button>
-      <button id="btn-journal" type="button">Journal &amp; buildings</button>
-      <button id="btn-atlas" type="button">Atlas</button>
-      <button id="btn-mind" type="button" aria-controls="mind" aria-expanded="false">How Pic thinks</button>
-      <button id="btn-follow" type="button" aria-pressed="false">Follow Pic</button>
-      <button id="btn-chat" type="button" aria-controls="assistant" aria-expanded="false">Talk to Pic</button>
+    <nav class="toolbar card" aria-label="Things you can do">
+      <div class="tool-group" role="group" aria-label="Do">
+        <button id="btn-fish" type="button" class="tool" data-ink="pink"><svg class="ic" aria-hidden="true"><use href="#i-fish"/></svg><span>Toss a fish</span></button>
+        <button id="btn-free" type="button" class="tool" data-ink="mustard" aria-label="Give Pic free time"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span>Free time</span></button>
+      </div>
+      <div class="tool-group" role="group" aria-label="Look">
+        <button id="btn-journal" type="button" class="tool" aria-label="Journal and buildings"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span>Journal</span></button>
+        <button id="btn-atlas" type="button" class="tool"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg><span>Atlas</span></button>
+        <button id="btn-mind" type="button" class="tool" data-ink="teal" aria-controls="mind" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-think"/></svg><span>How Pic thinks</span></button>
+      </div>
+      <div class="tool-group" role="group" aria-label="Camera and chat">
+        <button id="btn-follow" type="button" class="tool" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-follow"/></svg><span>Follow Pic</span></button>
+        <button id="btn-chat" type="button" class="tool primary" aria-controls="assistant" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Talk to Pic</span></button>
+      </div>
     </nav>
 
     <aside id="assistant" class="assistant card" aria-labelledby="assistant-heading">
       <div class="assistant-top">
-        <h2 id="assistant-heading">Talk to Pic</h2>
-        <button type="button" class="icon" data-close aria-label="Close the chat">×</button>
+        <h2 id="assistant-heading" class="tab-title">Talk to Pic</h2>
+        <button type="button" class="icon" data-close aria-label="Close the chat"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
       <p class="assistant-note">Pic is an AI character. Your messages and the cove's state go to the AI provider you choose in the settings. Please don't share personal details.</p>
       <p id="assistant-status" role="status">Connecting Pic's brain… If this message stays, the chat could not load. You can still watch Pic and toss him fish.</p>
@@ -59,13 +81,13 @@
 
     <aside id="mind" class="mind card" aria-labelledby="mind-heading">
       <div class="assistant-top">
-        <h2 id="mind-heading">How Pic thinks</h2>
-        <button type="button" class="icon" data-close aria-label="Close how Pic thinks">×</button>
+        <h2 id="mind-heading" class="tab-title">How Pic thinks</h2>
+        <button type="button" class="icon" data-close aria-label="Close how Pic thinks"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
       <p class="mind-intro">Pic decides things two ways. <b>Instinct</b> is a few small habits this page runs by itself. <b>Thinking</b> happens when you chat or give him free time: an AI model plans, then uses Pic's tools one step at a time. You can watch each step here, live. It all happens in your browser.</p>
       <h3>Thinking</h3>
       <ol class="mind-list" aria-live="polite"></ol>
-      <p class="mind-empty hint">Nothing yet. Say hi to Pic, or press “Give Pic free time”, and his thoughts show up here.</p>
+      <p class="mind-empty hint">Nothing yet. Say hi to Pic, or press “Free time”, and his thoughts show up here.</p>
       <div class="mind-away" hidden></div>
       <h3>Instinct</h3>
       <ol class="instinct-list"></ol>
@@ -95,7 +117,7 @@
     <dialog id="atlas-dialog" class="card wide atlas" aria-labelledby="atlas-title">
       <div class="assistant-top">
         <h2 id="atlas-title">Pic's atlas of the agentic web</h2>
-        <button type="button" class="icon" data-close aria-label="Close the atlas">×</button>
+        <button type="button" class="icon" data-close aria-label="Close the atlas"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
       <svg id="atlas-chart" viewBox="0 0 600 300" role="img" aria-label="A chart of Pic's cove and his three neighbor islands, with the routes he has swum."></svg>
       <p class="hint">Every place here is a separate website with its own agent. Each card below is read live from that site's public agent card (agent-manifest.json), the same way any agent on the open web finds it.</p>
@@ -115,7 +137,7 @@
     <dialog id="journal-dialog" class="card wide" aria-labelledby="journal-title">
       <div class="assistant-top">
         <h2 id="journal-title">Pic's journal</h2>
-        <button type="button" class="icon" data-close aria-label="Close the journal">×</button>
+        <button type="button" class="icon" data-close aria-label="Close the journal"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
       <ol id="journal-list" class="journal"></ol>
       <h3>Pic's buildings</h3>

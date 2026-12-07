@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { AssistantMount } from "../site.js";
+import { isPublishedModel } from "../runtime/model.js";
 
 function at(url) {
   globalThis.location = new URL(url);
@@ -28,11 +29,15 @@ test("Pic uses a bigger-memory copy of the local model, making it if needed", as
     if (url.endsWith("/api/create")) return { ok: true, json: async () => ({ status: "success" }) };
     throw new Error("unexpected");
   };
-  assert.deepEqual(await AssistantMount.prepareOllama("gemma4:e4b"), { model: "pic-gemma4-e4b", note: "" });
+  assert.deepEqual(await AssistantMount.prepareOllama("gemma4:e4b"), { model: "pic-gemma4-e4b:latest", note: "" });
   assert.deepEqual(calls[1][2], { model: "pic-gemma4-e4b", from: "gemma4:e4b", parameters: { num_ctx: 16384 }, stream: false });
   models.push("pic-gemma4-e4b:latest");
   calls.length = 0;
-  assert.equal((await AssistantMount.prepareOllama("gemma4:e4b")).model, "pic-gemma4-e4b");
+  // Ollama lists the copy as "pic-gemma4-e4b:latest", and the chat only sends to a
+  // model under the exact name the server lists (it refused "pic-gemma4-e4b" before).
+  const reused = (await AssistantMount.prepareOllama("gemma4:e4b")).model;
+  assert.equal(reused, "pic-gemma4-e4b:latest");
+  assert.ok(isPublishedModel(reused, models));
   assert.equal(calls.length, 1, "an existing copy is reused");
   assert.match((await AssistantMount.prepareOllama("qwen3:8b")).note, /ollama pull qwen3:8b/);
 });

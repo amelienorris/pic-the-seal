@@ -38,21 +38,25 @@ export class AssistantMount {
     } catch {
       return { model, note: `Ollama isn't answering at ${api}. Start the Ollama app, then reload.` };
     }
-    if (!ids.some((id) => id === model || id === `${model}:latest`)) {
+    // Use names exactly as Ollama lists them: an untagged name comes back as "name:latest",
+    // and the chat refuses a model the server doesn't list under that exact name.
+    const listed = (name) => ids.find((id) => id === name || id === `${name}:latest`);
+    const base = listed(model);
+    if (!base) {
       return { model, note: `${model} isn't in Ollama yet. In a terminal run: ollama pull ${model}, then reload.` };
     }
     const copy = AssistantMount.picModelName(model);
-    if (ids.includes(copy) || ids.includes(`${copy}:latest`)) return { model: copy, note: "" };
+    if (listed(copy)) return { model: listed(copy), note: "" };
     try {
       const res = await fetch(`${api}/api/create`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: copy, from: model, parameters: { num_ctx: AssistantMount.OLLAMA_CONTEXT }, stream: false }),
+        body: JSON.stringify({ model: copy, from: base, parameters: { num_ctx: AssistantMount.OLLAMA_CONTEXT }, stream: false }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return { model: copy, note: "" };
+      return { model: `${copy}:latest`, note: "" };
     } catch (error) {
-      return { model, note: `Couldn't give ${model} a bigger memory (${error.message}), so Pic may stall. In the Ollama app's settings, set Context length to 16k or more.` };
+      return { model: base, note: `Couldn't give ${model} a bigger memory (${error.message}), so Pic may stall. In the Ollama app's settings, set Context length to 16k or more.` };
     }
   }
 

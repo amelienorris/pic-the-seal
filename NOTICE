@@ -12,6 +12,10 @@ It includes third-party software:
   Apache License 2.0. See tools/agentify/LICENSE.txt.
 - vendor/three/ is three.js r187 (three.module.js, three.core.js and OrbitControls.js),
   MIT License. See vendor/three/LICENSE.
+- vendor/fonts/bricolage-grotesque-latin.woff2 is Bricolage Grotesque by the Bricolage
+  Grotesque Project Authors (https://github.com/ateliertriay/bricolage), SIL Open Font
+  License 1.1. See vendor/fonts/OFL.txt.
 
 All 3D art in Pic's Cove (Pic, the cove, buildings) is generated from this project's own
-code in js/world/. No third-party models, textures, fonts or music are used.
+code in js/world/. No third-party models, textures or music are used. The only third-party font is
+Bricolage Grotesque, listed above.
