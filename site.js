@@ -52,6 +52,7 @@ export class AssistantMount {
       AssistantMount.engine = booted.engine;
       // "How Pic thinks" follows the runtime's trace of model steps and tool calls.
       AssistantMount.watch(booted.trace, status, local.model || "");
+      if (local.byokKey) AssistantMount.hideKeySettings(local);
       try {
         const { App } = await import("./js/app.js");
         App.page.attachBrain(booted.trace);
@@ -131,6 +132,23 @@ export class AssistantMount {
         show(`Pic is thinking${localModel ? ` with ${localModel}` : ""}: step ${run.steps}, ${secs(step)} s${localModel ? ". On a laptop each step can take a minute" : ""}. Anything you type now is added as guidance to this turn.`);
       }
     }, 1000);
+  }
+
+  /**
+   * In local test mode (Ollama) or the brain job, the model is set by the address, so the
+   * key settings only confuse. Hide them and say what is in use instead.
+   */
+  static hideKeySettings(local) {
+    const app = document.querySelector("#agent-app");
+    const slot = app?.querySelector('[data-ns-slot="settings"]');
+    if (!slot) return;
+    app.classList.add("local-llm");
+    const note = document.createElement("p");
+    note.className = "local-llm-note";
+    note.textContent = local.byokKey === "ollama"
+      ? `AI model: ${local.model} in Ollama on this computer. No key needed. To use a cloud provider and key instead, open the page without ?llm=ollama.`
+      : "AI model: set by Pic's brain job.";
+    slot.after(note);
   }
 
   static greet() {
