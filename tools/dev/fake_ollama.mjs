@@ -9,6 +9,8 @@ import http from "node:http";
 
 const PORT = Number(process.env.PORT || 11434);
 const log = (...a) => process.env.QUIET || console.log(...a);
+// FAIL_FIRST=n answers the first n chat requests with a 502, like a provider outage.
+let failsLeft = Number(process.env.FAIL_FIRST || 0);
 
 function sse(res, chunks) {
   res.writeHead(200, { "Content-Type": "text/event-stream", "Access-Control-Allow-Origin": "*" });
@@ -100,7 +102,14 @@ http.createServer((req, res) => {
   if (req.method === "POST" && req.url.endsWith("/chat/completions")) {
     let raw = "";
     req.on("data", (d) => (raw += d));
-    req.on("end", () => sse(res, plan(JSON.parse(raw || "{}"))));
+    req.on("end", () => {
+      if (failsLeft > 0) {
+        failsLeft -= 1;
+        res.writeHead(502, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+        return res.end(JSON.stringify({ detail: "All upstream providers failed" }));
+      }
+      sse(res, plan(JSON.parse(raw || "{}")));
+    });
     return;
   }
   res.writeHead(404, { "Access-Control-Allow-Origin": "*" });

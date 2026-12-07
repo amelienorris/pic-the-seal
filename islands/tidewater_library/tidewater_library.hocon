@@ -6,7 +6,7 @@
         "sample_queries": ["Hi Oona! Can I borrow a book about kelp?", "What's your favorite ocean fact?", "Do you have a book about seals?"]
     },
     "llm_config": {
-        "model_name": "alibaba/qwen3.8-flash"
+        "model_name": "openai/gpt-oss-120b"
     },
     "max_steps": 4,
     "commondefs": {

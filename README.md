@@ -91,7 +91,9 @@ Run Pic on a free model on your own computer while you develop, with no key and 
 1. Install [Ollama](https://ollama.com) and pull a model that can call tools:
    `ollama pull gemma4:e4b` (about 3 GB; `qwen3:8b` or `llama3.1:8b` also work if your
    computer has the memory).
-2. `npm run dev:ollama` checks that Ollama is running and prints the link to open.
+2. `npm run dev:ollama` checks that Ollama is running, makes `pic-gemma4-e4b` (the same
+   model with a 16k-token context window, because Ollama's 4k default on most laptops is
+   too small for Pic and makes him stall after his first tool call), and prints the link.
 3. `npm run dev`, then open `http://localhost:8080/?llm=ollama` (add
    `&ollama_model=qwen3:8b` to pick another model).
 
@@ -102,7 +104,7 @@ all, run `npm run dev:fake-model` instead of Ollama: a scripted stand-in that re
 cove, builds a "Pebble Museum" or visits the Gull Market, and answers. It plays the island
 keepers too.
 
-`npm run brain -- --ollama gemma4:e4b --dry-run` runs the brain job against Ollama and
+`npm run brain -- --ollama pic-gemma4-e4b --dry-run` runs the brain job against Ollama and
 prints what Pic did without changing `state/pic_state.json`.
 
 Handy URL options for testing: `?hour=21` (night), `?style=picturebook|clay|paper|sunset`,
@@ -124,7 +126,9 @@ Netlify or Cloudflare Pages) and point `hosted_origin` there.
 
 To turn on the brain job, add a repository secret `PIC_LLM_KEY` (Settings > Secrets and
 variables > Actions), and optionally variables `PIC_LLM_BASE_URL` and `PIC_LLM_MODEL`.
-Use a key with a low spending limit. Without the secret the job skips.
+Use a key with a low spending limit. Without the secret the job skips. If the provider
+fails, the job tries twice more, the second time with a different model, and the log
+says in plain words what went wrong.
 
 **Never commit API keys or GitHub tokens.** Anything the site serves is public.
 

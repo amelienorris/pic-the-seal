@@ -27,6 +27,9 @@ const ISLAND_PORT = 8181;
 const TURN_TIMEOUT_MS = 4 * 60 * 1000;
 const MAX_JOURNAL = 60;
 const MAX_TRIPS = 40;
+const ATTEMPTS = 3;
+const FALLBACK_MODEL = "alibaba/qwen3.8-flash";
+const RETRYABLE = /HTTP 5\d\d|HTTP 429|upstream|overloaded|timeout|rate/i;
 
 /** Free-time nudges, picked by the hour so runs vary. Pic still decides for himself. */
 export const NUDGES = [
@@ -83,40 +86,19 @@ export function formatState(state) {
   return `${JSON.stringify(state, null, 2).replace(/\[\s*(-?[\d.]+),\s*(-?[\d.]+),\s*(-?[\d.]+)\s*\]/g, "[$1, $2, $3]")}\n`;
 }
 
-async function waitForServer(url, tries = 50) {
-  for (let i = 0; i < tries; i++) {
-    try {
-      if ((await fetch(url)).ok) return;
-    } catch {}
-    await new Promise((r) => setTimeout(r, 200));
-  }
-  throw new Error(`The local server did not start at ${url}`);
-}
-
-async function main() {
-  const opts = parseArgs(process.argv.slice(2));
-  const key = process.env.PIC_LLM_KEY || "";
-  if (!opts.ollama && !key) throw new Error("Set PIC_LLM_KEY (a repository secret in GitHub Actions), or pass --ollama <model> for a local check.");
-  const server = spawn(process.execPath, [path.join(ROOT, "tools/dev/serve_dev.mjs")], {
-    env: { ...process.env, PIC_PORT: String(PIC_PORT), ISLAND_PORT: String(ISLAND_PORT) },
-    stdio: "ignore",
-  });
-  let browser;
-  try {
-    // A globally installed Playwright is found by require, not by import.
-    const { chromium } = await import("playwright").catch(() => createRequire(import.meta.url)("playwright"));
-    await waitForServer(`http://localhost:${PIC_PORT}/agent-manifest.json`);
-    const hour = new Date().getUTCHours();
-    const nudge = NUDGES[Number.isInteger(opts.nudge) ? opts.nudge % NUDGES.length : hour % NUDGES.length];
-    // Software WebGL, so the 3D cove runs on a runner with no GPU.
-    browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+/**
+ * One free-time turn in a fresh page. The page starts from the committed shared state,
+ * so a failed attempt leaves nothing behind.
+ */
+async function freeTime(browser, opts, key, nudge, model) {
     const page = await browser.newPage();
+    try {
     page.on("pageerror", (e) => console.error("page error:", e.message));
     let url = `http://localhost:${PIC_PORT}/?mind=1`;
     if (opts.ollama) url += `&llm=ollama&ollama_model=${encodeURIComponent(opts.ollama)}`;
     else {
       url += "&llm=brain";
-      const settings = { key, router: process.env.PIC_LLM_BASE_URL || "https://api.otari.ai/api/v1", model: process.env.PIC_LLM_MODEL || undefined };
+      const settings = { key, router: routerFor(key, process.env.PIC_LLM_BASE_URL), model: model || undefined };
       await page.addInitScript((s) => { globalThis.__PIC_BRAIN__ = s; }, settings);
     }
     await page.goto(url, { waitUntil: "load" });
@@ -157,6 +139,80 @@ async function main() {
       return { end: { status: end.status, error: end.error || null }, state: JSON.parse(JSON.stringify(App.page.state)), steps, model };
     }, { nudge, timeout: TURN_TIMEOUT_MS });
     clearInterval(consent);
+    return result;
+    } finally {
+      await page.close();
+    }
+}
+
+/** A plain-language reason for a failed run, for the Actions log. Exported for tests. */
+export function explainFailure(why) {
+  if (/third.party/i.test(why)) return `The provider of this model needs third-party data sharing turned on in your Otari organization (${why}). Pick another model with PIC_LLM_MODEL, or turn sharing on in Otari.`;
+  if (/HTTP 401|HTTP 403|invalid.*key|unauthori[sz]ed/i.test(why)) return `The AI provider refused the key (${why}). Check the PIC_LLM_KEY secret, and that PIC_LLM_BASE_URL matches the provider the key is for.`;
+  if (/HTTP 402|credit|balance|quota/i.test(why)) return `The AI provider says the account is out of credit (${why}). Add credit or raise the key's spending limit.`;
+  if (/HTTP 404|model.*not found|unknown model/i.test(why)) return `The provider doesn't know the model (${why}). Set PIC_LLM_MODEL to a model it offers.`;
+  if (/HTTP 5\d\d|upstream|overloaded|timeout/i.test(why)) return `The AI provider couldn't answer after ${ATTEMPTS} tries (${why}). This is usually a short outage on their side; the next scheduled run tries again. If it keeps happening, check the account's credit, or set PIC_LLM_MODEL to another model.`;
+  return `Pic's turn did not finish: ${why}`;
+}
+
+/**
+ * The model for each try. Without PIC_LLM_MODEL the first try uses the network's own
+ * model, and later tries switch to FALLBACK_MODEL, another Otari model, in
+ * case the first model's provider is down.
+ */
+export function modelForAttempt(attempt, configured) {
+  if (configured) return configured;
+  return attempt === 1 ? undefined : FALLBACK_MODEL;
+}
+
+/** The router for a key: Otari keys from its EU region use its EU address. */
+export function routerFor(key, configured) {
+  if (configured) return configured;
+  return String(key).startsWith("otk_v1_eu_") ? "https://eu.api.otari.ai/api/v1" : "https://api.otari.ai/api/v1";
+}
+
+async function waitForServer(url, tries = 50) {
+  for (let i = 0; i < tries; i++) {
+    try {
+      if ((await fetch(url)).ok) return;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  throw new Error(`The local server did not start at ${url}`);
+}
+
+async function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  const key = process.env.PIC_LLM_KEY || "";
+  if (!opts.ollama && !key) throw new Error("Set PIC_LLM_KEY (a repository secret in GitHub Actions), or pass --ollama <model> for a local check.");
+  const server = spawn(process.execPath, [path.join(ROOT, "tools/dev/serve_dev.mjs")], {
+    env: { ...process.env, PIC_PORT: String(PIC_PORT), ISLAND_PORT: String(ISLAND_PORT) },
+    stdio: "ignore",
+  });
+  let browser;
+  try {
+    // A globally installed Playwright is found by require, not by import.
+    const { chromium } = await import("playwright").catch(() => createRequire(import.meta.url)("playwright"));
+    await waitForServer(`http://localhost:${PIC_PORT}/agent-manifest.json`);
+    const hour = new Date().getUTCHours();
+    const nudge = NUDGES[Number.isInteger(opts.nudge) ? opts.nudge % NUDGES.length : hour % NUDGES.length];
+    // Software WebGL, so the 3D cove runs on a runner with no GPU.
+    browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+    let result = null;
+    for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+      const model = modelForAttempt(attempt, process.env.PIC_LLM_MODEL);
+      if (attempt > 1 && model) console.log(`Using ${model} this time.`);
+      result = await freeTime(browser, opts, key, nudge, model);
+      if (result.end.status === "ok") break;
+      const why = `${result.end.status} ${result.end.error || ""}`.trim();
+      if (attempt < ATTEMPTS && RETRYABLE.test(why)) {
+        const wait = attempt * 30;
+        console.log(`Attempt ${attempt} failed (${why}). Trying again in ${wait} s.`);
+        await new Promise((r) => setTimeout(r, wait * 1000));
+      } else {
+        throw new Error(explainFailure(why));
+      }
+    }
     for (const s of result.steps) console.log(`  - ${s}`);
     if (result.end.status !== "ok") throw new Error(`Pic's turn did not finish: ${result.end.status} ${result.end.error || ""}`);
     const canon = JSON.parse(await readFile(STATE_FILE, "utf8"));

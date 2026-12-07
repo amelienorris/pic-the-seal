@@ -45,3 +45,20 @@ test("arguments and nudges", () => {
   assert.throws(() => parseArgs(["--key", "secret"]));
   assert.ok(NUDGES.length >= 3);
 });
+
+test("failures are explained in plain words, and EU Otari keys use the EU router", async () => {
+  const { explainFailure, routerFor } = await import("../tools/brain/run.mjs");
+  assert.match(explainFailure('error LLM HTTP 502: {"detail":"All upstream providers failed"}'), /short outage/);
+  assert.match(explainFailure("error LLM HTTP 401: bad key"), /refused the key/);
+  assert.match(explainFailure("error LLM HTTP 404: model not found"), /PIC_LLM_MODEL/);
+  assert.equal(routerFor("otk_v1_eu_abc", ""), "https://eu.api.otari.ai/api/v1");
+  assert.equal(routerFor("otk_abc", ""), "https://api.otari.ai/api/v1");
+  assert.equal(routerFor("otk_abc", "https://openrouter.ai/api/v1"), "https://openrouter.ai/api/v1");
+});
+
+test("later tries fall back to another model only when none is configured", async () => {
+  const { modelForAttempt } = await import("../tools/brain/run.mjs");
+  assert.equal(modelForAttempt(1, ""), undefined);
+  assert.equal(modelForAttempt(2, ""), "alibaba/qwen3.8-flash");
+  assert.equal(modelForAttempt(2, "my/model"), "my/model");
+});

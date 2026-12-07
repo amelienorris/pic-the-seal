@@ -11,7 +11,7 @@ export class AssistantMount {
 
   /** Ollama's OpenAI-compatible address on this computer. Fixed, so a link cannot pick it. */
   static OLLAMA_URL = "http://127.0.0.1:11434/v1";
-  static OLLAMA_DEFAULT_MODEL = "gemma4:e4b";
+  static OLLAMA_DEFAULT_MODEL = "pic-gemma4-e4b";
 
   /**
    * Local development only: open http://localhost:8080/?llm=ollama (optionally
@@ -51,6 +51,7 @@ export class AssistantMount {
       });
       AssistantMount.engine = booted.engine;
       // "How Pic thinks" follows the runtime's trace of model steps and tool calls.
+      AssistantMount.watch(booted.trace, status, local.model || "");
       try {
         const { App } = await import("./js/app.js");
         App.page.attachBrain(booted.trace);
@@ -77,6 +78,59 @@ export class AssistantMount {
       console.error("Assistant startup failed", error);
       return null;
     }
+  }
+
+  /**
+   * Keep the status line honest while Pic thinks, so a slow or stuck model never looks
+   * like nothing is happening: elapsed time per step, a hint when a step takes very long,
+   * and the error when a turn fails.
+   *
+   * :param trace: The runtime's trace bus.
+   * :param status: The status element.
+   * :param localModel: The Ollama model name in local test mode, else "".
+   */
+  static watch(trace, status, localModel) {
+    let idle = status.textContent;
+    let run = null; // {started, steps, stepStarted, lastActivity}
+    const secs = (ms) => Math.round(ms / 1000);
+    const show = (text, cls = "") => {
+      status.textContent = text;
+      status.className = cls;
+    };
+    trace.addEventListener("event", (e) => {
+      const ev = e.detail;
+      const now = Date.now();
+      if (ev.kind === "run" && ev.phase === "start") {
+        if (!status.className && !status.textContent.startsWith("Pic is thinking")) idle = status.textContent;
+        run = { started: now, steps: 0, stepStarted: now, lastActivity: now };
+      }
+      if (!run) return;
+      run.lastActivity = now;
+      if (ev.kind === "model_call" && ev.phase === "start") {
+        run.steps += 1;
+        run.stepStarted = now;
+      }
+      if (ev.kind === "run" && ev.phase === "end") {
+        const failed = ev.status === "error";
+        run = null;
+        if (failed) show(`Pic's last turn stopped with an error: ${String(ev.error || "unknown").slice(0, 220)}`, "status-error");
+        else show(idle);
+      }
+    });
+    setInterval(() => {
+      if (!run) return;
+      const now = Date.now();
+      const quiet = now - run.lastActivity;
+      const step = now - run.stepStarted;
+      const slowAfter = localModel ? 150_000 : 90_000;
+      if (quiet > slowAfter) {
+        show(localModel
+          ? `Still no answer from ${localModel} after ${secs(quiet)} s. It may be out of memory, or its context window may be too small for Pic. Run "npm run dev:ollama" and open the link it prints, or press New chat to stop.`
+          : `This step has taken ${secs(quiet)} s, which is unusually long. The AI provider may be busy. You can wait, or press New chat to stop.`, "status-warn");
+      } else {
+        show(`Pic is thinking${localModel ? ` with ${localModel}` : ""}: step ${run.steps}, ${secs(step)} s${localModel ? ". On a laptop each step can take a minute" : ""}. Anything you type now is added as guidance to this turn.`);
+      }
+    }, 1000);
   }
 
   static greet() {

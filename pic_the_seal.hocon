@@ -24,9 +24,10 @@
 
     # The model to use when the visitor picks none in the settings. Keep it: without a
     # model, the runtime sends its placeholder "mock-1" to the visitor's provider.
-    # It is a model on hosted Otari, the default router in agent-manifest.json.
+    # It is a model on hosted Otari, the default router in agent-manifest.json (the one
+    # Otari suggests for new keys).
     "llm_config": {
-        "model_name": "alibaba/qwen3.8-flash"
+        "model_name": "openai/gpt-oss-120b"
     },
 
     # Building takes a few round trips (read the state, build, maybe write the journal).
