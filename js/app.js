@@ -9,6 +9,7 @@ import { Hud } from "./hud.js";
 import { Mind } from "./mind.js";
 import { Atlas } from "./atlas.js";
 import { ISLANDS } from "./world/islands.js";
+import { checkName, cleanState } from "./cove-code.js";
 import { SPARKS, POINTS, LIMITS as INTEREST_LIMITS, startInterest, deepenInterest, settleInterests, activeInterests, interestsForAgent, findInterest, mentions, stageOf, stageRank, cleanSite, plain } from "./interests.js";
 import { SKETCH, checkDrawing, checkStamp } from "./sketch.js";
 
@@ -43,6 +44,8 @@ const round1 = (v) => Math.round(v * 10) / 10;
 function defaultState() {
   return {
     version: 1,
+    /** The name this visitor gave Pic, or null for "Pic". */
+    name: null,
     canon_updated_at: null,
     mood: { hunger: 4, curiosity: 6, energy: 7, contentment: 6 },
     likes: {},
@@ -206,6 +209,11 @@ export class PicPage {
     this.world.markTarget(at.x, at.z, island.ink);
   }
 
+  /** What this visitor calls Pic. */
+  get name() {
+    return this.state.name || "Pic";
+  }
+
   /** {ok: false, reason} while Pic is away on a trip, else null. */
   awayRefusal() {
     if (!this.state.trip) return null;
@@ -349,6 +357,8 @@ export class PicPage {
         part_of_day: hour < 5 || hour >= 21 ? "night" : hour < 8 ? "early morning" : hour < 12 ? "morning" : hour < 17 ? "afternoon" : hour < 19.5 ? "golden hour" : "evening",
       },
       pic: {
+        name: this.name,
+        ...(this.state.name ? { name_note: `This visitor named you ${this.state.name}. Use that name with them; you are still this cove's agent.` } : {}),
         doing: status.doing,
         at: status.place,
         heading_to: status.heading_to || null,
@@ -569,6 +579,28 @@ export class PicPage {
     this.pendingSay = gift ? `Back from ${info.name}! I got ${gift}!` : `Back from ${info.name}... empty-flippered.`;
     this.changed();
     return { ok: true, trip: { island: info.name, souvenir: gift }, journal_entry: !!entry };
+  }
+
+  /** Name Pic (an empty name means "Pic" again). Visitor-only: not an agent tool. */
+  setName(raw) {
+    const check = checkName(raw);
+    if (!check.ok) return check;
+    this.state.name = check.name;
+    this.world?.say(check.name ? `${check.name} it is. Thanks for the name.` : "Back to Pic.");
+    this.changed();
+    return { ok: true, name: this.name };
+  }
+
+  /**
+   * Replace this browser's cove with one from a cove code. The caller reloads the page
+   * afterward, so the 3D world is rebuilt from the new state.
+   */
+  replaceState(raw) {
+    const clean = cleanState(raw);
+    if (!clean.ok) return clean;
+    this.state = clean.state;
+    this.save();
+    return { ok: true };
   }
 
   // ---------- Special interests and the sketchbook ----------
