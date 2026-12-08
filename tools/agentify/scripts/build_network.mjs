@@ -211,6 +211,7 @@ class NetworkBuilder {
     if (manifest !== null) {
       this.addDiscoveryFiles(manifest);
       await this.addBridgeFiles();
+      await this.checkAgentWebsiteTools(network.config, manifest);
     }
     if (this.options.check) {
       await this.compareOutputs();
@@ -218,6 +219,38 @@ class NetworkBuilder {
       await this.writeOutputs();
     }
     return this.report(network.config, frontMan);
+  }
+
+  /**
+   * Check each agent's website_tools list: every name must be an action the manifest
+   * lists in actions.agentTools, or one the bridge module shares with other sites.
+   *
+   * :param config: The network config.
+   * :param manifest: The site manifest.
+   */
+  async checkAgentWebsiteTools(config, manifest) {
+    const known = new Set((manifest.actions && manifest.actions.agentTools) || []);
+    const bridgeFile = path.join(path.dirname(this.options.manifest), "bridge", NetworkBuilder.BRIDGE_MODULE);
+    if (await NetworkBuilder.fileExists(bridgeFile)) {
+      const source = await readFile(bridgeFile, "utf8");
+      for (const match of source.matchAll(/\bname:\s*"([A-Za-z][\w-]*)"/g)) {
+        known.add(match[1]);
+      }
+    }
+    for (const agent of Array.isArray(config.tools) ? config.tools : []) {
+      if (agent.website_tools === undefined) {
+        continue;
+      }
+      if (!Array.isArray(agent.website_tools)) {
+        this.errors.push(`${agent.name}: website_tools must be a list of action names.`);
+        continue;
+      }
+      for (const name of agent.website_tools) {
+        if (!known.has(name)) {
+          this.errors.push(`${agent.name}: website_tools names "${name}", which is not in the manifest's actions.agentTools or the bridge. Write action names without the website_ prefix.`);
+        }
+      }
+    }
   }
 
   /**
@@ -1106,7 +1139,8 @@ class NetworkBuilder {
           // An MCP tool may be an object with a url.
           names.push(tool !== null && typeof tool === "object" ? String(tool.url) : String(tool));
         }
-        console.log(`  - ${agent.name}: ${size} instruction chars (+${added} CRUSE context added by the runtime); tools: [${names.join(", ")}]`);
+        const own = Array.isArray(agent.website_tools) ? `; website tools: [${agent.website_tools.map((t) => `website_${t}`).join(", ")}]` : "";
+        console.log(`  - ${agent.name}: ${size} instruction chars (+${added} CRUSE context added by the runtime); tools: [${names.join(", ")}]${own}`);
       }
       if (this.websiteTools && this.websiteTools.length) {
         console.log(`Website tools from actions.agentTools: ${this.websiteTools.join(", ")}`);
@@ -1118,7 +1152,8 @@ class NetworkBuilder {
         console.log(`  On this site's page, an agent gets the ones the page registers as local-only.${shared}`);
       }
       if (this.cruse) {
-        console.log("Added to every agent by the runtime: render_cruse");
+        const without = agents.filter((agent) => agent.cruse === false).map((agent) => agent.name);
+        console.log(`Added to every agent by the runtime: render_cruse${without.length ? ` (except ${without.join(", ")}, set to cruse: false)` : ""}`);
       }
       if (this.writesBridge && this.bridgeModule) {
         console.log(`Bridge: bridge/action-bridge.html (shares the actions in bridge/${NetworkBuilder.BRIDGE_MODULE} with the callers they list)`);

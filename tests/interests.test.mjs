@@ -218,3 +218,18 @@ test("the brain merge keeps clean interests, drawings, stamps and explored sites
   assert.equal(next.explored[0].sparked, "night markets", "the runner's entry keeps the spark");
   assert.equal(next.last_run.focus, "Explored Site A");
 });
+
+test("a new visitor's Pic is rested enough for a trip, even right after a tiring brain run", async () => {
+  const page = freshPage();
+  page.state.canon_updated_at = null;
+  page.changed = () => {};
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ updated_at: new Date().toISOString(), mood: { hunger: 4, curiosity: 1, energy: 1.9, contentment: 10 } }) });
+  try {
+    await page.loadCanon();
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  assert.ok(page.state.mood.energy >= 2, `energy ${page.state.mood.energy} is too low to set sail`);
+  assert.equal(page.state.mood.contentment, 10);
+});

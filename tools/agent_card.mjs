@@ -22,13 +22,20 @@ const REPO = "https://github.com/amelienorris/pic-the-seal";
  * Build the card from the site's manifest.
  *
  * :param manifest: agent-manifest.json.
+ * :param network: The published network JSON, for the list of agents in Pic's mind.
  * :return: The agent card object.
  */
-export function buildAgentCard(manifest) {
+export function buildAgentCard(manifest, network = null) {
   const net = manifest.networks[0];
   const samples = net.sample_queries || [];
   const pick = (re) => samples.filter((q) => re.test(q));
   const partnerUrl = new URL(net.name, SITE).href;
+  const agents = (network?.tools || []).map((a) => ({
+    name: a.name,
+    role: a.name === net.front_man ? "front agent" : "helper",
+    about: a.function?.description || "",
+    website_tools: (a.website_tools || []).map((t) => `website_${t}`),
+  }));
   return {
     name: manifest.brand,
     description: `${net.description} Other agentic sites can list ${partnerUrl} as a partner; the call runs in the caller's browser on the caller's own model key.`,
@@ -65,14 +72,14 @@ export function buildAgentCard(manifest) {
       {
         id: "build",
         name: "Build a structure",
-        description: "On Pic's own site, have Pic design a small building from simple shapes. The site validates every design before it appears.",
+        description: "On Pic's own site, Pic's architect agent designs a small building from simple shapes. The site validates every design before it appears.",
         tags: ["3d-world", "building"],
         examples: pick(/build/i),
       },
       {
         id: "island_trips",
         name: "Visit neighbor sites",
-        description: "Pic calls one of three neighbor island sites (each its own agentic website), asks its agent, and records what it returned.",
+        description: "Pic's navigator agent calls one of three neighbor island sites (each its own agentic website), asks its agent, and records what it returned.",
         tags: ["agent-to-agent", "partners"],
         examples: pick(/visit/i),
       },
@@ -90,6 +97,7 @@ export function buildAgentCard(manifest) {
       network: new URL(net.hocon.replace(/^\.\//, ""), SITE).href,
       partner_url: partnerUrl,
       front_agent: net.front_man,
+      ...(agents.length ? { agents } : {}),
       a2a_endpoint: false,
       note: "Static site: no A2A JSON-RPC endpoint. Use partner_url from another agentic website.",
     },
@@ -102,7 +110,8 @@ export function formatCard(card) {
 
 async function main() {
   const manifest = JSON.parse(await readFile(path.join(ROOT, "agent-manifest.json"), "utf8"));
-  const text = formatCard(buildAgentCard(manifest));
+  const network = JSON.parse(await readFile(path.join(ROOT, manifest.networks[0].hocon), "utf8"));
+  const text = formatCard(buildAgentCard(manifest, network));
   if (process.argv.includes("--check")) {
     const current = await readFile(CARD_FILE, "utf8").catch(() => "");
     if (current !== text) {

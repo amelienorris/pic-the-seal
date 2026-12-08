@@ -32,7 +32,10 @@ this site's model, within this site's step limit.
 Edited files. Each one has a line near its top saying that it was changed:
 
 - `runner.js` offers each local-only action listed in the manifest's `actions.agentTools`
-  as a `website_<name>` tool and runs it through the site's action registry. Actions with
+  as a `website_<name>` tool and runs it through the site's action registry. An agent
+  whose spec lists `website_tools` (action names without the prefix) gets only those, so
+  each agent in a team holds just the tools for its job (`agentMayUseAction`). An agent
+  with `cruse: false` gets no `render_cruse` tool. Actions with
   the `irreversible` effect ask the visitor first. A partner network never gets this
   site's actions. It gets only the actions its own bridge shares with this site that its
   own `actions.agentTools` lists (`websiteToolRefusal`). Reads run in a frame on the
@@ -45,7 +48,7 @@ Edited files. Each one has a line near its top saying that it was changed:
   front-agent model, and passes this site's step limit, so a partner network cannot choose
   what the visitor pays for.
 - `cruse.js` accepts CRUSE replies without code fences and merges forms from several
-  agents into one. It also tells agents about the `render_cruse` tool.
+  agents into one. An agent with `cruse: false` gets no CRUSE context in its prompt. It also tells agents about the `render_cruse` tool.
 - `ui.js` shows a time picker for `format: "time"` fields and option labels from
   `x-ui.enumLabels`. It groups radio buttons under a legend and links each field to its
   description for screen readers. The ⚙ AI model settings panel lists hosted Otari first,
