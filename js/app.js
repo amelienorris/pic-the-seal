@@ -12,6 +12,7 @@ import { ISLANDS } from "./world/islands.js";
 import { checkName, cleanState } from "./cove-code.js";
 import { SPARKS, POINTS, LIMITS as INTEREST_LIMITS, startInterest, deepenInterest, settleInterests, activeInterests, interestsForAgent, findInterest, mentions, stageOf, stageRank, cleanSite, plain } from "./interests.js";
 import { SKETCH, checkDrawing, checkStamp } from "./sketch.js";
+import { Missions, cleanMissions } from "./missions.js";
 
 const STORE_KEY = "pic-cove-v1";
 const FISH = ["herring", "sardine", "anchovy", "shiny_pebble"];
@@ -62,6 +63,8 @@ function defaultState() {
     stamps: [],
     sold: [],
     explored: [],
+    /** Learning missions done: [{id, at}] (js/missions.js). */
+    missions: [],
     saved_at: Date.now(),
   };
 }
@@ -76,7 +79,10 @@ export class PicPage {
       this.state.place = "buoy_lookout";
     }
     this.catchUpMood((Date.now() - (this.state.saved_at || Date.now())) / 1000);
+    this.state.missions = cleanMissions(this.state.missions);
     this.listeners = new Set();
+    /** Page events for the missions: {what: "built" | "trip-home" | "site-checked", ...}. */
+    this.events = new EventTarget();
     this.lastWander = null;
   }
 
@@ -100,6 +106,7 @@ export class PicPage {
     this.hud = new Hud(this);
     const mindPanel = document.querySelector("#mind");
     if (mindPanel) this.mind = new Mind(this, mindPanel, this.islandTools?.() || new Map());
+    this.missions = new Missions(this);
     if (this.pendingTrace) this.attachBrain(this.pendingTrace);
     this.atlas = new Atlas(this);
     this.settle();
@@ -203,6 +210,7 @@ export class PicPage {
     }
     this.pendingTrace = null;
     this.mind.attach(trace);
+    this.missions?.attach(trace);
   }
 
   /** Island partner tools by name, for "How Pic thinks". */
@@ -227,6 +235,11 @@ export class PicPage {
   awayRefusal() {
     if (!this.state.trip) return null;
     return { ok: false, reason: `Pic is away visiting ${ISLANDS[this.state.trip.island]?.name || "a neighbor island"}. Wait until he comes home.` };
+  }
+
+  /** Tell the missions something happened on the page. */
+  emit(what, detail = {}) {
+    this.events.dispatchEvent(new CustomEvent("page", { detail: { what, ...detail } }));
   }
 
   /** Log a habit for "How Pic thinks". */
@@ -530,6 +543,7 @@ export class PicPage {
     if (linked) record.interest = linked.id;
     const grew = linked ? this.deepen(linked.id, POINTS.build) : null;
     this.changed();
+    this.emit("built", { by: "pic", name: d.name });
     return { ok: true, building: { id: record.id, name: d.name, lot: d.lot, parts: d.parts.length }, note: "Pic is heading to the lot now and will build it when he gets there.", ...(grew ? { interest: grew } : {}) };
   }
 
@@ -585,9 +599,24 @@ export class PicPage {
     if (related) this.deepen(related.id, POINTS.trip, tale ? `On a trip to ${info.name}: ${tale}` : null);
     this.world.surface(info.buoy);
     setTimeout(() => this.world.lookAtCove(), 2500);
+    this.emit("trip-home", { island: info.name, souvenir: gift });
     this.pendingSay = gift ? `Back from ${info.name}! I got ${gift}!` : `Back from ${info.name}... empty-flippered.`;
     this.changed();
     return { ok: true, trip: { island: info.name, souvenir: gift }, journal_entry: !!entry };
+  }
+
+  /**
+   * A quick nap before the island-trip mission, so a tired Pic can still make the swim
+   * (trips need energy 2). Only tops him up to 4, and says so in Instinct.
+   */
+  powerNap() {
+    const m = this.state.mood;
+    if (m.energy >= 3 || this.state.trip) return false;
+    m.energy = 4;
+    this.instinct("Pic was too tired to swim to an island, so he took a quick power nap before the trip.");
+    this.world?.say("*power nap* Okay, ready to swim!");
+    this.changed();
+    return true;
   }
 
   /** Name Pic (an empty name means "Pic" again). Visitor-only: not an agent tool. */

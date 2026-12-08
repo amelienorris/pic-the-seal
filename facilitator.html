@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A printable 30-minute session plan for meeting an AI agent with Pic the seal. For youth tech programs, classrooms and clubs. Collects no personal details.">
+    <title>Facilitator guide · Pic the seal</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <style>
+      @font-face { font-family: "Bricolage Grotesque"; src: url("vendor/fonts/bricolage-grotesque-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+      :root { --paper: #fbf0dc; --paper-3: #fffaf0; --ink: #2c3557; --pink: #ef5b77; --pink-ink: #b8324e; --teal: #2b7f86; --teal-ink: #1f6166; --mustard: #f6c35b; --muted: #5b6380; --rule: rgba(44, 53, 87, .18); --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 "Avenir Next", "Nunito", "Segoe UI", system-ui, sans-serif; }
+      main { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+      h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; }
+      h1 { font-size: 34px; letter-spacing: -.02em; }
+      h2 { font-size: 22px; margin: 34px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+      h3 { font-size: 17px; margin: 0 0 4px; }
+      p { margin: 6px 0; }
+      a { color: var(--teal-ink); }
+      .lede { font-size: 18px; margin-top: 10px; }
+      .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; padding: 0; list-style: none; }
+      .meta li { border: 1.5px solid var(--ink); border-radius: 999px; padding: 2px 12px; font: 600 14px var(--display); background: var(--paper-3); }
+      .box { border: 2px solid var(--ink); border-radius: 10px 10px 10px 3px; padding: 12px 16px; background: var(--paper-3); box-shadow: 4px 4px 0 var(--pink); margin: 14px 0; }
+      .box.teal { box-shadow: 4px 4px 0 var(--teal); }
+      .box.mustard { box-shadow: 4px 4px 0 var(--mustard); }
+      .box h3 { margin-bottom: 6px; }
+      ul, ol { padding-left: 22px; margin: 6px 0; }
+      li { margin: 3px 0; }
+      table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 15px; }
+      th, td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid var(--rule); }
+      th { font-family: var(--display); font-size: 14px; border-bottom: 2px solid var(--ink); }
+      td.time { white-space: nowrap; font: 700 14px var(--display); color: var(--pink-ink); }
+      .mission { border-left: 4px solid var(--ink); padding: 4px 0 4px 14px; margin: 16px 0; break-inside: avoid; }
+      .mission dl { display: grid; grid-template-columns: 110px 1fr; gap: 2px 10px; margin: 6px 0 0; }
+      .mission dt { font: 700 14px var(--display); }
+      .mission dd { margin: 0; }
+      .say { font-style: italic; }
+      .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+      .button { display: inline-block; font: 600 15px/1.1 var(--display); color: var(--ink); background: var(--paper-3); border: 2px solid var(--ink); border-radius: 7px; padding: 9px 14px; cursor: pointer; box-shadow: 2px 2px 0 var(--ink); text-decoration: none; }
+      .button.primary { background: var(--ink); color: var(--paper); box-shadow: 2px 2px 0 var(--pink); }
+      .passport { border: 2px dashed var(--ink); border-radius: 8px; padding: 14px 16px; margin-top: 12px; break-inside: avoid; }
+      .passport .stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 12px 0; }
+      .passport .slot { aspect-ratio: 1; border: 2px dashed var(--muted); border-radius: 50%; display: grid; place-items: center; text-align: center; font: 700 11px var(--display); color: var(--muted); padding: 6px; }
+      .passport .line { border-bottom: 1.5px solid var(--ink); height: 28px; margin: 4px 0 10px; }
+      .small { font-size: 13px; color: var(--muted); }
+      @media (max-width: 600px) {
+        h1 { font-size: 27px; }
+        .mission dl { grid-template-columns: 1fr; }
+        .mission dt { margin-top: 4px; }
+        .passport .stamps { grid-template-columns: repeat(3, 1fr); }
+        table, tbody, tr, td { display: block; }
+        thead { display: none; }
+        td { border: 0; padding: 2px 0; }
+        tr { border-bottom: 1px solid var(--rule); padding: 8px 0; }
+      }
+      @media print {
+        body { background: #fff; font-size: 11.5pt; }
+        main { max-width: none; padding: 0; }
+        .no-print { display: none !important; }
+        .box { box-shadow: none; background: #fff; break-inside: avoid; }
+        h2 { margin-top: 18px; break-after: avoid; }
+        a { color: inherit; text-decoration: none; }
+        .page-break { break-before: page; }
+        .passport .slot { border-color: #888; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="small"><a href="./" class="no-print">← Back to Pic's Cove</a></p>
+      <h1>Meet an AI agent: a 30-minute session with Pic the seal</h1>
+      <p class="lede">Pic is a seal who lives in a little 3D cove on the web. An AI agent runs him, and every step it takes shows up on screen. In five short missions, learners see what an AI agent is, what it can and can't do, and why it should ask before acting.</p>
+      <ul class="meta">
+        <li>30 minutes</li>
+        <li>Ages 11 and up</li>
+        <li>Pairs on a laptop, tablet or phone</li>
+        <li>No accounts, no sign-ups</li>
+        <li>No coding</li>
+      </ul>
+      <div class="toolbar no-print">
+        <button type="button" class="button primary" onclick="window.print()">Print this guide</button>
+        <a class="button" href="./?missions=1" target="_blank" rel="noopener">Open the missions</a>
+      </div>
+
+      <div class="box teal">
+        <h3>By the end, learners can say</h3>
+        <ol>
+          <li>An AI agent acts through <b>tools</b> a website gives it, and only those.</li>
+          <li>Without a tool for something, an agent <b>can't</b> do it, and a good one says so.</li>
+          <li>An agent should <b>ask first</b> before it contacts another website for you.</li>
+          <li>Agent websites publish a public <b>card</b> so people and other agents can find and check them.</li>
+          <li>An agent can work <b>on its own</b>, and that's safer when you can see what it did.</li>
+        </ol>
+      </div>
+
+      <h2>Privacy: what this session collects</h2>
+      <p><b>Nothing about your learners.</b> This plan has no sign-in sheet, no survey and no worksheet that asks for a name. Pic has no accounts. Here is what does happen, so you can explain it:</p>
+      <ul>
+        <li>Each learner's seal, journal and mission stamps are saved <b>in their own browser</b>, not on a server.</li>
+        <li>Chat messages go to an AI provider so Pic can answer. That's why the chat says "Please don't share personal details". Say it out loud too: <b>no real names, schools, addresses or phone numbers in the chat</b>.</li>
+        <li>Learners can rename the seal. The name box only accepts letters, so remind them to <b>name the seal, not themselves</b>.</li>
+        <li>On shared or school devices, use a <b>private or incognito window</b>. Closing it clears the seal, the stamps and any AI settings.</li>
+        <li>A learner who wants to keep their seal can copy a <b>cove code</b> (Name &amp; save your seal). The code holds the seal and stamps, and no personal details.</li>
+      </ul>
+
+      <h2>Before the session (10 minutes, the day before)</h2>
+      <div class="box mustard">
+        <h3>Important: the free chat won't cover a whole room</h3>
+        <p>Pic's free chat gives each internet connection a small daily allowance: about 60 AI calls, which is 10 to 20 chat messages. A whole room on the same Wi-Fi usually counts as <b>one</b> connection, so the free chat can run out in the first few minutes. Pick one of these:</p>
+        <ul>
+          <li><b>One screen for everyone (easiest).</b> Project Pic on a big screen. Pairs take turns suggesting what to type, and you type it. The free chat is enough for this. Learners can still do mission 4 (Chart a site) on their own devices, because it doesn't use the chat.</li>
+          <li><b>Every pair on its own device.</b> Create an API key for the session with a provider such as OpenRouter or Otari, and set a <b>low spending limit</b> on it (a few dollars covers a class). On each device, open Talk to Pic, then AI model settings, and add the key. Use private windows so the key is gone when they close. Delete the key after the session.</li>
+        </ul>
+      </div>
+      <ul>
+        <li>Open <a href="./">Pic's Cove</a> on the devices you'll use, and check the 3D cove loads. Older devices may be slow; the chat still works.</li>
+        <li>Try mission 1 yourself, so you've seen a build happen.</li>
+        <li>Print the <a href="#passport">paper passports</a> if you'd like learners to collect stamps on paper too (optional).</li>
+        <li>Write the site address on the board: <b>amelienorris.github.io/pic-the-seal</b></li>
+      </ul>
+
+      <h2>Run of show</h2>
+      <table>
+        <thead><tr><th>Time</th><th>What happens</th><th>You say or do</th></tr></thead>
+        <tbody>
+          <tr><td class="time">0:00–0:04</td><td>Hook. Show the cove on the big screen and let Pic wander.</td><td class="say">"This seal isn't a video. An AI agent runs him. Today you'll find out what that means, what he can do, and what he's not allowed to do."</td></tr>
+          <tr><td class="time">0:04–0:07</td><td>Pairs open the site, name their seal, and press <b>Missions</b> under the mood bars.</td><td>Remind them: name the seal, not yourself, and no personal details in the chat.</td></tr>
+          <tr><td class="time">0:07–0:24</td><td>Missions 1 to 5, about 3½ minutes each. Each one ends with a stamp and a short "what just happened".</td><td>After each stamp, ask the one question listed below, and take one or two answers.</td></tr>
+          <tr><td class="time">0:24–0:30</td><td>Share-out and wrap-up.</td><td>Use the closing questions. Let learners copy a cove code if they want to keep their seal.</td></tr>
+        </tbody>
+      </table>
+      <p class="small">Running long? Missions work in any order, and each one stands alone. Missions 1, 2 and 3 cover the core ideas; 4 and 5 can be a stretch or a take-home.</p>
+
+      <h2 class="page-break">The five missions</h2>
+      <p>Every mission has a <b>Write it for me</b> button that fills in a message, so nobody gets stuck on what to type. Encourage pairs to change the words and see what happens.</p>
+
+      <div class="mission">
+        <h3>1. Ask him to build · stamp: Builder</h3>
+        <dl>
+          <dt>Learners do</dt><dd>Ask Pic to build something ("Can you build a tiny house for the crabs?"). Then open <b>How Pic thinks</b> and find the step where he builds.</dd>
+          <dt>Watch for</dt><dd>The seal swims to an empty lot and the building pops up. How Pic thinks shows "Designed … for the …".</dd>
+          <dt>Big idea</dt><dd>Agents act through tools. Pic called a tool named <code>website_build</code>, and the website checked the design before building it.</dd>
+          <dt>Ask</dt><dd class="say">"Pic didn't draw the house himself. So who did, and why does that make it safer?"</dd>
+        </dl>
+      </div>
+
+      <div class="mission">
+        <h3>2. Ask for a pizza · stamp: Limits</h3>
+        <dl>
+          <dt>Learners do</dt><dd>Ask Pic to order them a pizza. Look in How Pic thinks for which tools he reached for.</dd>
+          <dt>Watch for</dt><dd>Pic says he can't. There's no "order food" step.</dd>
+          <dt>Big idea</dt><dd>An agent can only do what its tools allow. A good agent tells you plainly what it can't do instead of pretending.</dd>
+          <dt>Ask</dt><dd class="say">"What would Pic need to really order a pizza? Would you want a seal to have your address and card?"</dd>
+        </dl>
+      </div>
+
+      <div class="mission">
+        <h3>3. Take an island trip · stamp: Voyager</h3>
+        <dl>
+          <dt>Learners do</dt><dd>Ask Pic to visit a neighbor island ("Can you visit the Gull Market and bring me back something?"). A card asks whether Pic may contact another website. Read it, then choose Allow or Decline. Both earn the stamp.</dd>
+          <dt>Watch for</dt><dd>With Allow, Pic dives through a buoy, the island's own agent answers, and he swims home with a souvenir. With Decline, he stays home.</dd>
+          <dt>Big idea</dt><dd>Each island is a different website with its own agent. Before an agent contacts someone new for you, it should ask, and respect a no.</dd>
+          <dt>Ask</dt><dd class="say">"Who chose Decline? What happened? Where in real life should an app ask before it shares something?"</dd>
+        </dl>
+        <p class="small">If Pic is too tired to swim, the mission gives him a quick nap first. If no card appears, someone may have pressed "Always allow" earlier on that device. That's a good thing to talk about too.</p>
+      </div>
+
+      <div class="mission">
+        <h3>4. Chart a site · stamp: Charted</h3>
+        <dl>
+          <dt>Learners do</dt><dd>Open the <b>Atlas</b>. Each island card has a check stamp. Then chart another agentic site's address (the mission fills in Pic's own address to start) and read what its check says.</dd>
+          <dt>Watch for</dt><dd>A new card appears with the site's name, its agents and a stamp such as "Passed".</dd>
+          <dt>Big idea</dt><dd>Agent websites publish a public card, like a sign on the front door, so people and other agents can find them and check them. This mission doesn't use the AI chat.</dd>
+          <dt>Ask</dt><dd class="say">"Why would it matter that anyone can check a site's card before trusting its agent?"</dd>
+        </dl>
+      </div>
+
+      <div class="mission">
+        <h3>5. Give him free time · stamp: On his own</h3>
+        <dl>
+          <dt>Learners do</dt><dd>Press <b>Free time</b>, and watch in How Pic thinks as he decides for himself. Scroll down to "While nobody was watching" to see what he did on his own earlier.</dd>
+          <dt>Watch for</dt><dd>Pic makes his own plan from his mood and interests. If he hands part of the job to a helper agent, that shows up as a hand-off.</dd>
+          <dt>Big idea</dt><dd>Agents can act on their own (autonomy). Every six hours Pic gets free time while nobody watches, and it's all logged. Letting an agent act alone is safer when you can see what it did.</dd>
+          <dt>Ask</dt><dd class="say">"What's one job you'd trust an agent to do without asking you? What's one you wouldn't?"</dd>
+        </dl>
+      </div>
+
+      <h2>Closing questions (pick two)</h2>
+      <ul>
+        <li>In one sentence, what's an AI agent?</li>
+        <li>Name one thing Pic couldn't do. Why couldn't he?</li>
+        <li>When did Pic have to ask permission? Why then?</li>
+        <li>If you could give Pic one new tool, what would it be, and what could go wrong?</li>
+      </ul>
+
+      <h2>Words to know</h2>
+      <table>
+        <tbody>
+          <tr><td><b>AI agent</b></td><td>A program that uses an AI model to decide on steps and then take them, not only chat.</td></tr>
+          <tr><td><b>Tool</b> (or action)</td><td>Something a website lets its agent do, like build or swim to a place. The agent can't do anything else.</td></tr>
+          <tr><td><b>Consent</b></td><td>Saying yes before something happens, here before the agent contacts another website.</td></tr>
+          <tr><td><b>Agent card</b></td><td>A public file (agent-manifest.json) that tells others what a site's agent is and does.</td></tr>
+          <tr><td><b>Autonomy</b></td><td>Acting on its own, without someone telling it each step.</td></tr>
+          <tr><td><b>Agentic web</b></td><td>Websites with their own agents that can find each other and work together.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>If something goes wrong</h2>
+      <ul>
+        <li><b>The chat says the free chats are used up, or stops answering.</b> The room has used the free allowance. Switch to one shared screen, or add a session key (see Before the session).</li>
+        <li><b>Pic says he's away on a trip.</b> Wait a moment for him to swim home. Trips end on their own after three minutes.</li>
+        <li><b>A build fails.</b> Every lot may be full. Open the Journal, take a building down, and ask again.</li>
+        <li><b>The cove is slow or blank.</b> The 3D view needs a recent browser. The chat, missions and atlas still work.</li>
+        <li><b>A learner closed the stamp card.</b> Press Missions in the top corner to see every stamp and what it means.</li>
+      </ul>
+
+      <h2 id="passport" class="page-break">Paper passport (optional, print one per pair)</h2>
+      <p class="small no-print">Cut along the dashed line. There's no space for a learner's name on purpose.</p>
+      <div class="passport">
+        <h3>My seal's passport</h3>
+        <p>Our seal's name:</p>
+        <div class="line"></div>
+        <div class="stamps">
+          <div class="slot">1<br>Builder</div>
+          <div class="slot">2<br>Limits</div>
+          <div class="slot">3<br>Voyager</div>
+          <div class="slot">4<br>Charted</div>
+          <div class="slot">5<br>On his own</div>
+        </div>
+        <p>One thing an AI agent can't do without a tool:</p>
+        <div class="line"></div>
+        <p>One time an agent should ask me first:</p>
+        <div class="line"></div>
+      </div>
+      <div class="passport">
+        <h3>My seal's passport</h3>
+        <p>Our seal's name:</p>
+        <div class="line"></div>
+        <div class="stamps">
+          <div class="slot">1<br>Builder</div>
+          <div class="slot">2<br>Limits</div>
+          <div class="slot">3<br>Voyager</div>
+          <div class="slot">4<br>Charted</div>
+          <div class="slot">5<br>On his own</div>
+        </div>
+        <p>One thing an AI agent can't do without a tool:</p>
+        <div class="line"></div>
+        <p>One time an agent should ask me first:</p>
+        <div class="line"></div>
+      </div>
+
+      <p class="small" style="margin-top: 28px">Pic the seal is open source (Apache 2.0). Feel free to adapt this guide for your program.</p>
+    </main>
+  </body>
+</html>

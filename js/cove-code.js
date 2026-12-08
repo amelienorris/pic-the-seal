@@ -9,6 +9,7 @@ import { LIMITS, checkDesign } from "./world/buildings.js";
 import { ISLANDS } from "./world/islands.js";
 import { LIMITS as INTEREST_LIMITS, checkInterest, cleanSite, plain } from "./interests.js";
 import { SKETCH, checkDrawing, checkStamp } from "./sketch.js";
+import { cleanMissions } from "./missions.js";
 
 export const CODE_PREFIX = "PIC1.";
 export const NAME_MAX = 20;
@@ -149,6 +150,7 @@ export function cleanState(raw) {
       stamps,
       sold,
       explored,
+      missions: cleanMissions(raw.missions),
       saved_at: Date.now(),
     },
   };
