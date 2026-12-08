@@ -412,7 +412,7 @@ dialog label[for] { font: 600 14px var(--display); }
   .tool[aria-pressed="true"]::after { position: absolute; top: -6px; right: -4px; margin: 0; }
 }
 @media (max-width: 600px) {
-  .map-controls { bottom: auto; top: 160px; }
+  .map-controls { bottom: auto; top: calc(var(--hud-bottom, 190px) + 10px); }
   .map-hint { display: none; }
   .map-btn { width: 36px; height: 36px; min-height: 36px; }
   .hud { width: auto; right: 12px; padding: 9px 12px 10px; }

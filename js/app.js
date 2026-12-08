@@ -18,6 +18,8 @@ const FISH = ["herring", "sardine", "anchovy", "shiny_pebble"];
 const MAX_JOURNAL = 60;
 const MAX_OFFERINGS = 30;
 const MAX_TRIPS = 40;
+// A new visitor's Pic has at least this much energy, so the first island trip works (trips need 2).
+const NEW_VISITOR_MIN_ENERGY = 6;
 /** A trip that takes longer than this ends on its own (the island never answered). */
 const TRIP_TIMEOUT_MS = 3 * 60 * 1000;
 
@@ -142,7 +144,14 @@ export class PicPage {
       this.state.trips.sort((a, b) => a.at.localeCompare(b.at));
       this.state.trips = this.state.trips.slice(-MAX_TRIPS);
       this.mergeCanonInterests(canon);
-      if (!this.state.canon_updated_at && canon.mood) this.state.mood = { ...this.state.mood, ...canon.mood };
+      if (!this.state.canon_updated_at && canon.mood) {
+        this.state.mood = { ...this.state.mood, ...canon.mood };
+        // The brain job's free time often leaves Pic worn out. A new visitor's Pic has rested
+        // since then, and is never too sleepy for a first trip to the islands.
+        const since = (Date.now() - Date.parse(canon.updated_at)) / 1000;
+        if (since > 0) this.catchUpMood(since);
+        this.state.mood.energy = Math.max(this.state.mood.energy, NEW_VISITOR_MIN_ENERGY);
+      }
       this.state.canon_updated_at = canon.updated_at;
       this.changed();
     } catch (error) {

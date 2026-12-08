@@ -38,6 +38,15 @@ export class Hud {
       this.bars.set(key, row);
     }
 
+    // On phones the zoom buttons sit just under the HUD card, which grows with the
+    // interest chip and longer status lines, so track its real height.
+    const hudCard = document.querySelector(".hud");
+    if (hudCard && typeof ResizeObserver === "function") {
+      const place = () => document.documentElement.style.setProperty("--hud-bottom", `${Math.ceil(hudCard.getBoundingClientRect().bottom)}px`);
+      new ResizeObserver(place).observe(hudCard);
+      place();
+    }
+
     this.bindFish();
     this.bindJournal();
     this.bindCamera();
