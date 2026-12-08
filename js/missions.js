@@ -239,6 +239,10 @@ export class Missions {
     this.strip = document.querySelector("#btn-missions");
     this.bar = document.querySelector("#mission-bar");
     this.toast = document.querySelector("#mission-toast");
+    /** Chat turns in flight, and stamps earned during one, shown only once Pic is done. */
+    this.turns = 0;
+    this.waiting = [];
+    this.watchBuilds();
     try {
       this.active = localStorage.getItem(STORE_ACTIVE);
     } catch {
@@ -278,7 +282,61 @@ export class Missions {
 
   /** Follow the runtime's trace bus. */
   attach(trace) {
-    trace.addEventListener("event", (e) => this.feed(e.detail));
+    trace.addEventListener("event", (e) => {
+      const ev = e.detail;
+      if (ev?.kind === "run" && ev.phase === "start") this.setTurns(this.turns + 1);
+      this.feed(ev);
+      if (ev?.kind === "run" && ev.phase === "end") this.setTurns(Math.max(0, this.turns - 1));
+    });
+  }
+
+  /** Whether Pic is in the middle of a chat turn (any agent still working). */
+  get busy() {
+    return this.turns > 0;
+  }
+
+  setTurns(n) {
+    this.turns = n;
+    clearTimeout(this.stuckTimer);
+    // A turn that never reports its end shouldn't hide a stamp forever.
+    if (n > 0) this.stuckTimer = setTimeout(() => this.setTurns(0), 4 * 60 * 1000);
+    this.renderBar();
+    this.flush();
+  }
+
+  /**
+   * A build finishes in two steps: the tool call, then Pic swims to the lot and the
+   * building grows. Note when it has really appeared, so the stamp waits for it.
+   */
+  watchBuilds() {
+    const world = this.page.world;
+    if (!world?.addBuilding || world.addBuilding.__missions) return;
+    const original = world.addBuilding.bind(world);
+    world.addBuilding = (record, grow = true) => {
+      const out = original(record, grow);
+      if (grow) {
+        this.lastBuildShown = Date.now();
+        setTimeout(() => this.flush(), 1500); // let it finish growing
+      }
+      return out;
+    };
+    world.addBuilding.__missions = true;
+  }
+
+  /** Show stamps earned during a turn once the turn, and any build it started, is done. */
+  flush() {
+    if (this.busy || !this.waiting.length) return;
+    const ready = this.waiting.filter((w) => w.id !== "build" || (this.lastBuildShown || 0) >= w.at || Date.now() - w.at > 60_000);
+    if (!ready.length) {
+      clearTimeout(this.buildTimer);
+      this.buildTimer = setTimeout(() => this.flush(), 5000);
+      return;
+    }
+    this.waiting = this.waiting.filter((w) => !ready.includes(w));
+    // Show one card at a time: the first now, the rest when it closes.
+    const first = ready.shift();
+    this.waiting.unshift(...ready);
+    this.showToast(first.id, first.ctx);
   }
 
   feed(ev) {
@@ -304,7 +362,9 @@ export class Missions {
     if (this.active === id) this.setActive(null);
     this.page.changed();
     this.render();
-    this.showToast(id, ctx);
+    this.waiting.push({ id, ctx, at: Date.now() });
+    // Let the page finish what it's doing (the reply, the build) before the card shows.
+    setTimeout(() => this.flush(), 400);
   }
 
   setActive(id) {
@@ -334,7 +394,7 @@ export class Missions {
   /** Do the first step of a mission for the visitor: open the right panel and fill in a message. */
   tryIt(id) {
     const m = MISSIONS.find((x) => x.id === id);
-    if (!m) return;
+    if (!m || (this.busy && id !== "atlas")) return;
     if (this.dialog?.open) this.dialog.close();
     this.closeWelcome();
     if (id === "atlas") {
@@ -395,7 +455,9 @@ export class Missions {
     const n = MISSIONS.indexOf(m) + 1;
     this.bar.querySelector(".mission-bar-title").textContent = `Mission ${n} of ${MISSIONS.length}: ${m.title}`;
     this.bar.querySelector(".mission-bar-task").textContent = m.task;
-    this.bar.querySelector("[data-try]").textContent = m.id === "atlas" ? "Open the atlas" : m.id === "autonomy" ? "Press Free time" : "Write it for me";
+    const tryBtn = this.bar.querySelector("[data-try]");
+    tryBtn.textContent = this.busy && m.id !== "atlas" ? "Pic is busy…" : m.id === "atlas" ? "Open the atlas" : m.id === "autonomy" ? "Press Free time" : "Write it for me";
+    tryBtn.disabled = this.busy && m.id !== "atlas";
   }
 
   /** Sit the mission card just above the toolbar, whatever height the toolbar wraps to. */
@@ -463,5 +525,6 @@ export class Missions {
 
   hideToast() {
     if (this.toast) this.toast.hidden = true;
+    if (this.waiting.length) setTimeout(() => this.flush(), 300);
   }
 }
