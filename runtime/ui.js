@@ -618,6 +618,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   engine.onAnswerDelta = undefined;
 
   let activeTurnStream = null;
+  let turnStarting = false;
   engine.onActionConfirm = items => reviewActions(items);
   let actionSubmissionBusy = false;
   const idlePlaceholder = input.getAttribute("placeholder") || "Type a request…";
@@ -648,8 +649,17 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       finally { actionSubmissionBusy = false; newChatBtn.disabled = false; input.disabled = false; sendBtn.disabled = false; }
     }
     text = (text || "").trim();
-    if (!text || activeTurnStream) return false;
-    if (!await validateConfiguredModel()) return false;
+    // turnStarting covers the wait while the model is checked, before the turn exists:
+    // a second Enter or tap in that gap would otherwise send the same message again.
+    if (!text || activeTurnStream || turnStarting) return false;
+    turnStarting = true;
+    let ready = false;
+    try {
+      ready = await validateConfiguredModel();
+    } finally {
+      turnStarting = false;
+    }
+    if (!ready) return false;
     input.value = "";
     addBubble(msgs, "user", text);
     currentBot = null;
@@ -685,7 +695,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   }
   const send = () => {
     const text = (input.value || "").trim();
-    if (!text) return false;
+    if (!text || turnStarting) return false;
     if (activeTurnStream) {
       if (!activeTurnStream.steer?.(text)) return false;
       input.value = "";
@@ -701,7 +711,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   sendBtn.addEventListener("click", send);
   input.addEventListener("keydown", (e) => {
     // Not the Enter that confirms Japanese, Chinese or Korean input (enter-key.js).
-    if (EnterKey.sendsMessage(e)) send();
+    // A held-down Enter repeats; only the first press sends.
+    if (EnterKey.sendsMessage(e) && !e.repeat) send();
   });
   newChatBtn.addEventListener("click", () => {
     engine.resetHistory();
