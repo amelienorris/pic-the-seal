@@ -154,6 +154,7 @@ export function parseAgentResponse(raw, source = {}) {
 
 export function agentPresentationContext(ctx, agentName) {
   const spec = ctx.network.getAgentSpec(agentName);
+  if (spec?.cruse === false) return "";
   if (!ctx.network.config?.cruse && !spec?.instructions?.includes("GENERATIVE UI (CRUSE)")) return "";
   return `CRUSE invocation context (takes precedence over earlier presentation preferences):
 Audience: ${ctx.isTop && agentName === ctx.frontMan ? "the user" : "your parent agent; your presentation is a proposal, not directly displayed"}.

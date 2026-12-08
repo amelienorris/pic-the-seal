@@ -213,6 +213,10 @@ a.place-label { display: inline-block; border: 1.5px solid var(--ink); border-ra
 .mind details { font-size: 11px; }
 .mind details summary { cursor: pointer; color: var(--muted); }
 .mind details code { display: block; white-space: pre-wrap; word-break: break-word; background: var(--paper-2); padding: 4px 6px; border-radius: 6px; max-height: 140px; overflow: auto; }
+.mind-step.helper { margin-left: 14px; border-left: 2px dashed var(--teal); }
+.mind-team { font-size: 12px; margin: 6px 0 0; }
+.mind-team p { margin: 0 0 2px; }
+.mind-team ul { margin: 0; padding-left: 18px; }
 .instinct-list li { font-size: 12px; padding: 2px 0; }
 .instinct-list time { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 4px; }
 

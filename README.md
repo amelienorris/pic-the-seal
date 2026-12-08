@@ -49,10 +49,21 @@ static, so the card points other agents at Pic's partner URL rather than an A2A 
 - **Everyday habits (code, no AI):** `js/app.js` keeps Pic's mood (hunger, curiosity, energy,
   happiness), which drifts over time. When he gets bored he picks a place from his mood and
   favorite things. This runs for every visitor, with or without an AI key.
-- **Mind (the agent network):** `pic_the_seal.hocon` defines Pic's personality. The agent reads
-  the cove with `website_get_cove_state` and acts with `website_go_to_place`,
-  `website_do_trick`, `website_toss_fish`, `website_write_journal`, `website_build` and
-  `website_remove_building`.
+- **Mind (a team of agents):** `pic_the_seal.hocon` defines four cooperating agents. The
+  front agent, `pic`, talks with the visitor and does the quick things itself: it reads the
+  cove with `website_get_cove_state` and acts with `website_go_to_place`, `website_do_trick`
+  and `website_toss_fish`. Bigger jobs go to a helper, which gets only the tools for that
+  job:
+  - the **architect** designs and builds (`website_build`, `website_remove_building`);
+  - the **navigator** runs island trips (`website_set_sail`, the islands' partner tools,
+    `website_come_home`);
+  - the **diarist** keeps the journal, interests and sketchbook (`website_write_journal`,
+    `website_new_interest`, `website_note_interest`, `website_draw`, `website_make_stamp`).
+
+  A helper can't see the chat; the front agent passes what it needs in one short request
+  and then tells the visitor what happened. Each agent's `website_tools` list says which
+  `website_*` tools it holds, and helpers skip the chat's forms (`cruse: false`), so their
+  prompts stay small and the free chat stays cheap. A quick chat uses only the front agent.
 - **Building:** Pic designs buildings as plain data: up to 24 simple shapes (box, cylinder,
   cone, sphere, dome, ring, wedge) in the cove's inks, on one of 12 lots. The site checks and
   clamps every design (`js/world/buildings.js`), so a model can never run code or break the
@@ -83,8 +94,9 @@ static, so the card points other agents at Pic's partner URL rather than an A2A 
   idea from it as a new interest. He only reads the card; he never talks to the site's
   agent, and its words reach him marked as data, not instructions. The atlas lists the sites
   he explored and which interest each one sparked.
-- **How Pic thinks:** a live panel (`js/mind.js`) that shows each model step, tool call and
-  island visit from the runtime's trace, in plain words, with a thought cloud over Pic and
+- **How Pic thinks:** a live panel (`js/mind.js`) that names the agents in the team and
+  shows each model step, hand-off to a helper, tool call and island visit from the
+  runtime's trace, in plain words (a helper's own steps are indented under its name), with a thought cloud over Pic and
   a ring where he decided to go. It also logs his instinct decisions (the no-AI habits).
 - **Atlas of the agentic web:** a hand-drawn chart (`js/atlas.js`) of the cove and the
   islands, with routes that turn bold once Pic has swum them, and a card for each site read
@@ -117,7 +129,7 @@ Needs Node.js 22 or newer.
 
 ```shell
 npm run dev            # Pic on http://localhost:8080, the islands on http://127.0.0.1:8101
-npm test               # unit tests (actions, buildings, islands, atlas, interests, sketchbook, brain, network)
+npm test               # unit tests (actions, buildings, islands, atlas, interests, sketchbook, brain, network, agent team)
 npm run build:network  # rebuild pic_the_seal.network.json after editing the .hocon
 npm run build:islands  # rebuild the islands' networks after editing their .hocon files
 ```
@@ -152,7 +164,8 @@ This only works on your own computer (`localhost`), never on the hosted site, an
 doesn't change your saved AI settings. Local models are slower and less clever than cloud
 ones, so expect simpler buildings. To check the whole chat-to-action loop with no model at
 all, run `npm run dev:fake-model` instead of Ollama: a scripted stand-in that reads the
-cove, builds a "Pebble Museum" or visits the Gull Market, and answers. It plays the island
+cove, hands a build to the architect (a "Pebble Museum"), a trip to the navigator (the Gull
+Market) or a journal entry to the diarist, and answers. It plays the island
 keepers too.
 
 `npm run brain -- --ollama pic-gemma4-e4b --dry-run` runs the brain job against Ollama and
