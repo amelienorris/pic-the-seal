@@ -474,3 +474,76 @@ dialog label[for] { font: 600 14px var(--display); }
   /* Keep the HUD short on phones: the button sits beside the title. */
   .your-pic-btn { position: absolute; top: 9px; right: 10px; margin: 0; }
 }
+
+/* Missions (js/missions.js): a stamp strip in the HUD, a passport dialog, the active
+   mission's card above the toolbar, and a stamp card when one is earned. */
+.missions-strip {
+  display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 10px; padding: 5px 10px; min-height: 34px;
+  font-size: 13px; box-shadow: 1px 1px 0 var(--ink); background: var(--paper-3);
+}
+.mission-label { font-weight: 700; }
+.mission-dots { display: flex; gap: 5px; flex: 1; justify-content: center; }
+.mission-dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px dashed var(--muted); }
+.mission-dot.done { border: 2px solid var(--stamp-ink); background: var(--stamp-ink); box-shadow: inset 0 0 0 2px var(--paper-3); }
+.mission-count { font-variant-numeric: tabular-nums; color: var(--muted); }
+
+.stamp-svg { width: 64px; height: 64px; flex: 0 0 auto; --stamp-ink: var(--ink); }
+.stamp-svg .ring { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 4 4; opacity: .55; }
+.stamp-svg .ring.thin { stroke-width: 1; }
+.stamp-svg .icon { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .5; }
+.stamp-svg .word { font: 800 7px var(--display); letter-spacing: .06em; fill: var(--muted); opacity: .6; }
+.stamp-svg.earned { transform: rotate(-8deg); }
+.stamp-svg.earned .ring { stroke: var(--stamp-ink); stroke-dasharray: none; opacity: 1; stroke-width: 3; }
+.stamp-svg.earned .ring.thin { stroke-width: 1.5; }
+.stamp-svg.earned .icon { stroke: var(--stamp-ink); opacity: 1; stroke-width: 2.2; }
+.stamp-svg.earned .word { fill: var(--stamp-ink); opacity: 1; }
+
+.missions-progress { font: 600 14px var(--display); margin: 4px 0 0; }
+.mission-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
+.mission { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1.5px solid var(--rule); border-radius: var(--radius); background: var(--paper-3); }
+.mission.done { border-color: var(--ink); box-shadow: 2px 2px 0 var(--pink); }
+.mission-body { flex: 1; min-width: 0; }
+.mission-body h3 { margin: 0; padding: 0; background: none; font-size: 16px; }
+.mission-body p { margin: 4px 0 8px; font-size: 14px; }
+.mission-learn { font: 600 12.5px var(--display) !important; color: var(--teal-ink); }
+.mission-lesson { color: var(--ink); }
+
+.mission-bar {
+  position: fixed; left: 12px; bottom: 92px; z-index: 2; width: min(470px, calc(100% - 24px - var(--right-inset, 0px)));
+  display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px 9px 14px; box-shadow: 3px 3px 0 var(--teal);
+}
+.mission-bar[hidden], .mission-toast[hidden] { display: none; }
+.mission-bar-text { flex: 1; min-width: 0; }
+.mission-bar-title { margin: 0; font: 700 14px var(--display); }
+.mission-bar-task { margin: 2px 0 0; font-size: 13px; }
+.mission-bar-actions { display: flex; flex-direction: column; align-items: stretch; gap: 5px; }
+.mission-bar-actions .icon { position: absolute; top: 2px; right: 2px; width: 26px; height: 26px; min-height: 26px; }
+.mission-bar { padding-right: 34px; }
+.mission-bar-actions button.small { white-space: nowrap; }
+
+.mission-toast {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 6;
+  width: min(440px, calc(100% - 24px)); display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px 12px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.mission-toast.show { animation: stamp-in .45s cubic-bezier(.2, 1.4, .4, 1); }
+.mission-toast .stamp-svg { width: 76px; height: 76px; }
+.toast-body { flex: 1; min-width: 0; }
+.toast-title { margin: 0; font: 800 18px var(--display); }
+.toast-lesson { margin: 6px 0 0; font-size: 14px; }
+@keyframes stamp-in { from { transform: translateX(-50%) scale(1.25) rotate(3deg); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+
+@media (max-width: 600px) {
+  .missions-strip { margin-top: 8px; min-height: 30px; padding: 3px 10px; }
+  .mission-bar { left: 8px; right: 8px; width: auto; bottom: 128px; flex-direction: column; gap: 6px; padding: 8px 34px 8px 12px; }
+  .mission-bar-actions { flex-direction: row; }
+  .mission-toast { top: 8px; padding: 12px; gap: 10px; }
+  .mission-toast .stamp-svg { width: 58px; height: 58px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mission-toast.show { animation: none; }
+}
+@media (max-width: 600px) {
+  /* The HUD is taller with the missions strip: keep the zoom buttons below it. */
+  .map-controls { top: 232px; }
+}

@@ -126,8 +126,9 @@ export class Atlas {
     out.textContent = `Charted ${result.card.brand}. It's in your sightings below. Pic peeked at it too, and might get an idea from it next time he thinks.`;
     this.page.instinct?.(`Pic peeked at ${result.card.brand}'s agent card over your shoulder.`);
     this.render(result.card);
-    await this.check(result.card.address);
+    const check = await this.check(result.card.address);
     this.render(result.card);
+    this.page.emit?.("site-checked", { brand: result.card.brand, stamp: check ? stampFor(check).label : null });
   }
 
   render(extra) {

@@ -35,6 +35,7 @@
       <p id="pic-status" class="status" role="status">Pic is waking up.</p>
       <button id="pic-into" type="button" class="into" hidden></button>
       <div id="pic-mood" class="mood" aria-label="Pic's mood"></div>
+      <button id="btn-missions" type="button" class="missions-strip"><span class="mission-label">Missions</span><span class="mission-dots" aria-hidden="true"></span><span class="mission-count">0/5</span></button>
       <button id="btn-your-pic" type="button" class="small your-pic-btn">Name &amp; save your seal</button>
     </header>
 
@@ -93,6 +94,41 @@
       <h3>Instinct</h3>
       <ol class="instinct-list"></ol>
     </aside>
+
+    <section id="mission-bar" class="mission-bar card" aria-label="Your mission" hidden>
+      <div class="mission-bar-text">
+        <p class="mission-bar-title"></p>
+        <p class="mission-bar-task"></p>
+      </div>
+      <div class="mission-bar-actions">
+        <button type="button" class="small" data-try></button>
+        <button type="button" class="small secondary" data-all>All missions</button>
+        <button type="button" class="icon" data-close aria-label="Stop this mission"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+    </section>
+
+    <section id="mission-toast" class="mission-toast card" role="status" aria-live="polite" hidden>
+      <div class="toast-stamp"></div>
+      <div class="toast-body">
+        <p class="toast-title"></p>
+        <p class="toast-lesson"></p>
+        <div class="actions">
+          <button type="button" class="secondary small" data-close>Close</button>
+          <button type="button" class="small" data-next></button>
+        </div>
+      </div>
+    </section>
+
+    <dialog id="missions-dialog" class="card wide" aria-labelledby="missions-title">
+      <div class="assistant-top">
+        <h2 id="missions-title">Pic's missions</h2>
+        <button type="button" class="icon" data-close aria-label="Close the missions"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <p class="hint">New to AI agents? Each mission shows you one thing about how Pic works, and earns a stamp.</p>
+      <p id="missions-progress" class="missions-progress"></p>
+      <ol id="mission-list" class="mission-list"></ol>
+      <p class="hint">Stamps are saved in this browser and in your cove code. Nothing about you is recorded. Running a session with a group? See the <a href="facilitator.html" target="_blank" rel="noopener">facilitator guide</a>.</p>
+    </dialog>
 
     <dialog id="fish-dialog" class="card" aria-labelledby="fish-title">
       <form method="dialog">
@@ -176,7 +212,7 @@
       </form>
 
       <h3>Save him with a cove code</h3>
-      <p class="hint">Your seal lives in this browser. A cove code holds his name, mood, journal, buildings and trips, so you can bring him back later or move him to another device. There's no account and nothing is saved on a server: keep the code somewhere safe. The notes you attached to fish are left out.</p>
+      <p class="hint">Your seal lives in this browser. A cove code holds his name, mood, journal, buildings, trips and mission stamps, so you can bring him back later or move him to another device. There's no account and nothing is saved on a server: keep the code somewhere safe. The notes you attached to fish are left out.</p>
       <div class="actions code-actions">
         <button id="btn-code-copy" type="button">Copy cove code</button>
         <button id="btn-code-download" type="button" class="secondary">Download as a file</button>

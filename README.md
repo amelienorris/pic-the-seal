@@ -16,6 +16,14 @@ each step in **How Pic thinks**, and see that his actions come from real tool re
 He is also for **builders of the agentic web**. Pic visits other agent sites, charts them in
 his atlas, and the tools he was built with are free to reuse (see [Tools you can reuse](#tools-you-can-reuse)).
 
+**Missions for first-timers.** Five two-minute missions (the **Missions** strip under Pic's
+mood) each teach one idea and earn a stamp: ask him to build (agents act through tools), ask
+for a pizza (agents have limits), take an island trip (consent before contacting another
+site), chart a site in the atlas (agent sites can be found and checked) and give him free time
+(autonomy you can watch). Stamps stay in the browser and travel in the cove code
+(`js/missions.js`). For groups, [`facilitator.html`](facilitator.html) is a printable
+30-minute session plan for youth tech programs that collects no personal details.
+
 Pic never asks for personal details, so he is safe to share with an all-ages audience.
 See [SECURITY.md](SECURITY.md) for how keys, visitor data and other sites are handled.
 
