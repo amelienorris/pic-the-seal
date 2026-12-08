@@ -11,14 +11,15 @@ const read = async (rel) => JSON.parse(await readFile(new URL(`../${rel}`, impor
 const manifest = await read("agent-manifest.json");
 // Placeholders such as {trip_guide} expand in the runtime, as here.
 const network = filterConfig(await read("pic_the_seal.network.json"));
-const pic = network.tools.find((t) => t.name === "pic");
+// Trips are the navigator's job: it holds the island partner tools.
+const navigator = network.tools.find((t) => t.name === "navigator");
 
 test("Pic's network lists every island as a labeled partner, and the manifest allows their origin", () => {
   const urls = Object.values(ISLANDS).map((i) => i.url).sort();
-  assert.deepEqual([...pic.tools].sort(), urls);
+  assert.deepEqual([...navigator.tools].sort(), urls);
   for (const island of Object.values(ISLANDS)) {
     assert.equal(network.link_labels[island.url], island.name);
-    assert.ok(pic.instructions.includes(island.tool), `instructions name ${island.tool}`);
+    assert.ok(navigator.instructions.includes(island.tool), `instructions name ${island.tool}`);
   }
   assert.deepEqual(manifest.allowed_peers, [HOSTED_ORIGIN]);
   assert.equal(new URL(HOSTED_ORIGIN).origin, HOSTED_ORIGIN, "hosted_origin is a bare origin");

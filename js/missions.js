@@ -192,7 +192,8 @@ export function lessonFor(id, ctx = {}) {
   if (id === "consent" && ctx.souvenir) return `Pic came home with ${ctx.souvenir}. ${m.lesson}`;
   if (id === "atlas" && ctx.brand) return `You charted ${ctx.brand}${ctx.stamp ? ` and its check says “${ctx.stamp}”` : ""}. ${m.lesson}`;
   if (id === "autonomy" && ctx.helpers?.length) {
-    return `${m.lesson} Did you spot the hand-off? Pic's mind is a small team of agents: he passed part of the job to his ${ctx.helpers.join(" and ")}, a helper that holds only the tools for that job.`;
+    const two = ctx.helpers.length > 1;
+    return `${m.lesson} Did you spot the hand-off? Pic's mind is a small team of agents: he passed part of the job to his ${ctx.helpers.join(" and ")}, ${two ? "helpers that each hold" : "a helper that holds"} only the tools for ${two ? "their" : "that"} job.`;
   }
   return m.lesson;
 }
@@ -246,7 +247,10 @@ export class Missions {
     if (!MISSION_IDS.includes(this.active) || this.isDone(this.active)) this.active = null;
     page.events?.addEventListener("page", (e) => this.feed({ kind: "page", ...e.detail }));
     this.watchMindPanel();
+    window.addEventListener("resize", () => !this.bar?.hidden && this.placeBar());
     this.strip?.addEventListener("click", () => this.open());
+    // The welcome card's "Try the missions" link: put the card away, open the passport.
+    document.querySelector("#welcome [data-open-missions]")?.addEventListener("click", () => this.open());
     this.dialog?.querySelector("[data-close]")?.addEventListener("click", () => this.dialog.close());
     this.bar?.querySelector("[data-close]")?.addEventListener("click", () => this.setActive(null));
     this.bar?.querySelector("[data-try]")?.addEventListener("click", () => this.tryIt(this.active));
@@ -314,8 +318,15 @@ export class Missions {
     this.renderBar();
   }
 
+  /** A started mission takes over from the welcome card, which would cover the chat on phones. */
+  closeWelcome() {
+    const card = document.querySelector("#welcome");
+    if (card && !card.hidden) card.querySelector("[data-dismiss]")?.click();
+  }
+
   open() {
     if (!this.dialog) return;
+    this.closeWelcome();
     this.renderDialog();
     if (!this.dialog.open) this.dialog.showModal();
   }
@@ -325,6 +336,7 @@ export class Missions {
     const m = MISSIONS.find((x) => x.id === id);
     if (!m) return;
     if (this.dialog?.open) this.dialog.close();
+    this.closeWelcome();
     if (id === "atlas") {
       document.querySelector("#btn-atlas")?.click();
       const input = document.querySelector("#chart-address");
@@ -379,10 +391,19 @@ export class Missions {
     this.bar.hidden = !m;
     document.body.classList.toggle("mission-active", !!m);
     if (!m) return;
+    this.placeBar();
     const n = MISSIONS.indexOf(m) + 1;
     this.bar.querySelector(".mission-bar-title").textContent = `Mission ${n} of ${MISSIONS.length}: ${m.title}`;
     this.bar.querySelector(".mission-bar-task").textContent = m.task;
     this.bar.querySelector("[data-try]").textContent = m.id === "atlas" ? "Open the atlas" : m.id === "autonomy" ? "Press Free time" : "Write it for me";
+  }
+
+  /** Sit the mission card just above the toolbar, whatever height the toolbar wraps to. */
+  placeBar() {
+    const bar = document.querySelector(".toolbar");
+    if (!bar || !this.bar) return;
+    const gap = window.innerHeight - bar.getBoundingClientRect().top + 10;
+    if (gap > 0 && gap < window.innerHeight / 2) this.bar.style.bottom = `${Math.round(gap)}px`;
   }
 
   renderDialog() {

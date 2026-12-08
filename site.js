@@ -7,7 +7,7 @@
 /** Boots the browser runtime in the chat panel. */
 export class AssistantMount {
   /** Pic's first chat message once the visitor has a key. */
-  static GREETING = "Hi, I'm Pic, this cove's agent. I can tell you what's going on here, go somewhere, build something, write in my journal, or visit the neighbor islands. What would you like to do?";
+  static GREETING = "Hi, I'm Pic! I'm a seal, and I'm also an AI agent. Ask me to do something, and under my answer you can see how I worked it out.";
 
   /** Ollama's OpenAI-compatible address on this computer. Fixed, so a link cannot pick it. */
   static OLLAMA_URL = "http://127.0.0.1:11434/v1";
@@ -185,21 +185,23 @@ export class AssistantMount {
       try {
         const { App } = await import("./js/app.js");
         App.page.attachBrain(booted.trace);
+        App.page.hud?.attachChat(booted.trace);
         AssistantMount.useVisitorName(booted.engine, App.page);
       } catch (error) {
         console.warn("How Pic thinks is not available", error);
       }
       const engine = booted.engine;
       const needsKey = !engine.mockLLM && !engine.publisherFundedLLM && (!engine.byokKey || engine.byokKey === "demo");
+      // Only say something above the chat when the visitor needs to know it.
       status.textContent = local.byokKey && local.byokKey !== "ollama"
         ? "Brain job mode: Pic is having free time on his own."
         : local.model
         ? localNote || `Local test mode: Pic thinks with ${local.model} in Ollama on this computer. Replies can be slow.`
         : needsKey
           ? "To chat with Pic, add your AI provider key in AI model settings below. You can still watch him, toss him fish and read his journal without one."
-          : engine.publisherFundedLLM
-            ? "Pic is listening. Chat is free for a limited number of messages a day. For more, add your own AI key in AI model settings below."
-            : "Pic is listening.";
+          : "";
+      AssistantMount.local = local;
+      AssistantMount.privacyNote(engine, local);
       document.body.classList.toggle("needs-key", needsKey);
       if (!needsKey) {
         AssistantMount.greet();
@@ -211,6 +213,25 @@ export class AssistantMount {
       console.error("Assistant startup failed", error);
       return null;
     }
+  }
+
+  /**
+   * One short line under the chat that says where messages go, true for the setup in use.
+   * The free chat goes through Pic's own server (free-chat/) to its AI provider; a
+   * visitor's own key goes straight to their provider; local mode stays on this computer.
+   */
+  static privacyNote(engine, local = {}) {
+    const note = document.querySelector(".assistant-note");
+    if (!note) return;
+    const own = engine.byokKey && engine.byokKey !== "demo";
+    const where = local.byokKey === "ollama"
+      ? "Messages stay on this computer, in Ollama."
+      : own
+        ? "Your messages go to the AI provider in your settings."
+        : engine.publisherFundedLLM
+          ? "Free chat goes to an AI model through this site's server."
+          : "Your messages go to an AI model.";
+    note.textContent = `${where} Please don't share personal details.`;
   }
 
   /**
@@ -236,6 +257,8 @@ export class AssistantMount {
       if (ev.kind === "run" && ev.phase === "start") {
         if (!status.className && !status.textContent.startsWith("Pic is thinking")) idle = status.textContent;
         run = { started: now, steps: 0, stepStarted: now, lastActivity: now };
+        // The visitor may have added or removed a key since the last turn.
+        if (AssistantMount.engine) AssistantMount.privacyNote(AssistantMount.engine, AssistantMount.local);
       }
       if (!run) return;
       run.lastActivity = now;
@@ -260,8 +283,11 @@ export class AssistantMount {
         show(localModel
           ? `Still no answer from ${localModel} after ${secs(quiet)} s. It may be out of memory, or its context window may be too small for Pic. Run "npm run dev:ollama" and open the link it prints, or press New chat to stop.`
           : `This step has taken ${secs(quiet)} s, which is unusually long. The AI provider may be busy. You can wait, or press New chat to stop.`, "status-warn");
-      } else {
-        show(`Pic is thinking${localModel ? ` with ${localModel}` : ""}: step ${run.steps}, ${secs(step)} s${localModel ? ". On a laptop each step can take a minute" : ""}. Anything you type now is added as guidance to this turn.`);
+      } else if (localModel) {
+        show(`Pic is thinking with ${localModel}: step ${run.steps}, ${secs(step)} s. On a laptop each step can take a minute.`);
+      } else if (status.className) {
+        // The chat shows what Pic is doing; this line is only for slow steps and errors.
+        show(idle);
       }
     }, 1000);
   }

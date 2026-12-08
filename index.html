@@ -34,7 +34,10 @@
       <h1 class="riso" data-text="Pic's Cove">Pic's Cove</h1>
       <p id="pic-status" class="status" role="status">Pic is waking up.</p>
       <button id="pic-into" type="button" class="into" hidden></button>
-      <div id="pic-mood" class="mood" aria-label="Pic's mood"></div>
+      <details class="mood-box">
+        <summary><span id="mood-line">Feeling calm</span><span class="mood-more">mood</span></summary>
+        <div id="pic-mood" class="mood" aria-label="Pic's mood"></div>
+      </details>
       <button id="btn-missions" type="button" class="missions-strip"><span class="mission-label">Missions</span><span class="mission-dots" aria-hidden="true"></span><span class="mission-count">0/5</span></button>
       <button id="btn-your-pic" type="button" class="small your-pic-btn">Name &amp; save your seal</button>
     </header>
@@ -44,11 +47,15 @@
       <button id="btn-zoom-in" type="button" class="map-btn" aria-label="Zoom in" title="Zoom in"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
       <button id="btn-zoom-out" type="button" class="map-btn" aria-label="Zoom out" title="Zoom out"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button>
       <button id="btn-recenter" type="button" class="map-btn" aria-label="Back to the whole cove" title="Back to the whole cove"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></button>
+      <button id="btn-follow" type="button" class="map-btn" aria-pressed="false" aria-label="Follow Pic with the camera" title="Follow Pic with the camera"><svg class="ic" aria-hidden="true"><use href="#i-follow"/></svg></button>
       </div>
       <p class="map-hint">Drag to move · scroll or pinch to zoom · right-drag or two fingers to turn</p>
     </div>
 
     <nav class="toolbar card" aria-label="Things you can do">
+      <div class="tool-group" role="group" aria-label="Chat">
+        <button id="btn-chat" type="button" class="tool primary" aria-controls="assistant" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Talk to Pic</span></button>
+      </div>
       <div class="tool-group" role="group" aria-label="Do">
         <button id="btn-fish" type="button" class="tool" data-ink="pink"><svg class="ic" aria-hidden="true"><use href="#i-fish"/></svg><span>Toss a fish</span></button>
         <button id="btn-free" type="button" class="tool" data-ink="mustard" aria-label="Give Pic free time"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span>Free time</span></button>
@@ -58,26 +65,31 @@
         <button id="btn-atlas" type="button" class="tool"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg><span>Atlas</span></button>
         <button id="btn-mind" type="button" class="tool" data-ink="teal" aria-controls="mind" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-think"/></svg><span>How Pic thinks</span></button>
       </div>
-      <div class="tool-group" role="group" aria-label="Camera and chat">
-        <button id="btn-follow" type="button" class="tool" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-follow"/></svg><span>Follow Pic</span></button>
-        <button id="btn-chat" type="button" class="tool primary" aria-controls="assistant" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Talk to Pic</span></button>
-      </div>
     </nav>
+
+    <section id="welcome" class="welcome card" aria-labelledby="welcome-title" hidden>
+      <h2 id="welcome-title">Meet Pic</h2>
+      <p class="welcome-promise">Pic is a seal and an AI agent you can watch think. Ask him to do something, and see each step he takes to get it done.</p>
+      <div class="starters" role="group" aria-label="Try one"></div>
+      <p class="welcome-foot"><button type="button" class="linkish" data-dismiss>Just look around</button> <button type="button" class="linkish" data-open-missions>New to AI agents? Try the missions</button> <span>Free to try. No sign-up.</span></p>
+    </section>
 
     <aside id="assistant" class="assistant card" aria-labelledby="assistant-heading">
       <div class="assistant-top">
         <h2 id="assistant-heading" class="tab-title">Talk to Pic</h2>
         <button type="button" class="icon" data-close aria-label="Close the chat"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
-      <p class="assistant-note">Pic is an AI character. Your messages and the cove's state go to the AI provider you choose in the settings. Please don't share personal details.</p>
       <p id="assistant-status" role="status">Connecting Pic's brain… If this message stays, the chat could not load. You can still watch Pic and toss him fish.</p>
       <div id="agent-app">
-        <div data-ns-slot="header"></div>
         <div class="assistant-panels">
           <div data-ns-slot="chat"></div>
           <div data-ns-slot="agents"></div>
         </div>
-        <div data-ns-slot="settings"></div>
+        <div class="assistant-foot">
+          <p class="assistant-note">Your messages go to an AI model. Please don't share personal details.</p>
+          <div data-ns-slot="header"></div>
+          <div data-ns-slot="settings"></div>
+        </div>
       </div>
     </aside>
 

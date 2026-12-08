@@ -5,6 +5,8 @@ import { makeCoveCode, readCoveCode } from "./cove-code.js";
 import { NameLabels } from "./naming.js";
 import { STAGES, stageOf, activeInterests } from "./interests.js";
 import { drawingSvg } from "./sketch.js";
+import { Welcome } from "./welcome.js";
+import { ChatTrail, watchStatusLine } from "./trail.js";
 
 const SPARK_LABEL = { random: "Stumbled on it", visitor: "A visitor's word", island: "An island trip", site: "An agentic site he found", pic: "His own idea" };
 const when = (iso) => new Date(iso).toLocaleDateString([], { month: "short", day: "numeric" });
@@ -15,6 +17,24 @@ const MOODS = [
   ["energy", "Energy"],
   ["contentment", "Happiness"],
 ];
+
+/**
+ * Pic's mood in a few words, for the one-line status on the top card: the one or two
+ * feelings furthest from "fine", or "calm" when nothing stands out.
+ *
+ * :param mood: {hunger, curiosity, energy, contentment}, each 0 to 10.
+ * :return: Like "hungry and curious".
+ */
+export function moodWords(mood = {}) {
+  const v = (k) => (Number.isFinite(mood[k]) ? mood[k] : 5);
+  const feelings = [
+    [v("hunger") - 5, v("hunger") >= 7 ? "hungry" : ""],
+    [v("curiosity") - 5, v("curiosity") >= 7 ? "curious" : ""],
+    [Math.abs(v("energy") - 5), v("energy") <= 3 ? "sleepy" : v("energy") >= 8 ? "full of energy" : ""],
+    [Math.abs(v("contentment") - 5), v("contentment") >= 7 ? "happy" : v("contentment") <= 3 ? "a bit glum" : ""],
+  ].filter(([, word]) => word).sort((a, b) => b[0] - a[0]).slice(0, 2).map(([, word]) => word);
+  return feelings.length ? feelings.join(" and ") : "calm";
+}
 
 const FREE_TIME_PROMPT = "You have some free time. Decide for yourself what you'd like to do right now, based on your mood and favorite things. You could explore, build something new, do a trick, or write in your journal. Then tell me what you did.";
 
@@ -38,12 +58,23 @@ export class Hud {
       this.bars.set(key, row);
     }
 
+    // On phones the zoom buttons sit just under the HUD card, which grows with the
+    // interest chip and longer status lines, so track its real height.
+    const hudCard = document.querySelector(".hud");
+    if (hudCard && typeof ResizeObserver === "function") {
+      const place = () => document.documentElement.style.setProperty("--hud-bottom", `${Math.ceil(hudCard.getBoundingClientRect().bottom)}px`);
+      new ResizeObserver(place).observe(hudCard);
+      place();
+    }
+
     this.bindFish();
     this.bindJournal();
     this.bindCamera();
     this.bindChat();
     this.bindMind();
     this.bindYourPic();
+    const welcome = document.querySelector("#welcome");
+    if (welcome) this.welcome = new Welcome(welcome, (prompt) => this.ask(prompt));
     page.onChange(() => this.render());
     setInterval(() => this.renderStatus(), 500);
     this.render();
@@ -56,6 +87,9 @@ export class Hud {
       row.querySelector(".mood-fill").style.width = `${v * 10}%`;
       row.querySelector(".mood-bar").setAttribute("aria-valuenow", String(v));
     }
+    const line = document.querySelector("#mood-line");
+    const words = `Feeling ${moodWords(st.pic.mood)}`;
+    if (line && line.textContent !== words) line.textContent = words;
     this.renderStatus();
     this.renderName();
     this.renderInto();
@@ -428,6 +462,13 @@ export class Hud {
       toggle.setAttribute("aria-expanded", String(open));
       document.body.classList.toggle("mind-open", open);
     };
+    /** Open the panel at the newest turn. On phones the chat covers it, so the chat closes. */
+    this.openMind = () => {
+      if (window.innerWidth <= 900) this.setChatOpen?.(false);
+      setOpen(true);
+      panel.scrollTop = 0;
+      panel.querySelector(".mind-turn")?.scrollIntoView?.({ block: "nearest" });
+    };
     toggle.addEventListener("click", () => setOpen(!panel.classList.contains("open")));
     panel.querySelector("[data-close]").addEventListener("click", () => setOpen(false));
     // Escape closes the panel when focus is inside it, and hands focus back to its button.
@@ -446,22 +487,46 @@ export class Hud {
       const wide = window.innerWidth > 900;
       this.page.world.setRightInset(open && wide ? panel.offsetWidth + 12 : 0);
     };
+    this.setChatOpen = setOpen;
     window.addEventListener("resize", () => setOpen(panel.classList.contains("open")));
     toggle.addEventListener("click", () => setOpen(!panel.classList.contains("open")));
     panel.querySelector("[data-close]").addEventListener("click", () => setOpen(false));
     setOpen(window.innerWidth > 900);
 
-    document.querySelector("#btn-free").addEventListener("click", () => {
-      setOpen(true);
-      const input = document.querySelector("#ns-input");
-      const send = document.querySelector("#ns-send");
-      if (!input || !send) {
-        this.page.world.say("My thinking cap isn't on yet...");
-        return;
-      }
-      input.value = FREE_TIME_PROMPT;
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      send.click();
-    });
+    document.querySelector("#btn-free").addEventListener("click", () => this.ask(FREE_TIME_PROMPT));
+  }
+
+  /**
+   * Send a prompt to the chat as if the visitor typed it, opening the chat first. Without
+   * a working AI setup it only fills in the box, so the visitor sees what to fix.
+   */
+  ask(prompt) {
+    this.setChatOpen?.(true);
+    const input = document.querySelector("#ns-input");
+    const send = document.querySelector("#ns-send");
+    if (!input || !send) {
+      this.page.world.say("My thinking cap isn't on yet...");
+      return;
+    }
+    input.value = prompt;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    if (document.body.classList.contains("needs-key") || send.disabled) {
+      input.focus();
+      return;
+    }
+    send.click();
+  }
+
+  /**
+   * site.js calls this once the chat is up: plain-words status while Pic works, a short
+   * trail of what he did under each reply, and starter chips while the chat is empty.
+   */
+  attachChat(trace) {
+    const msgs = document.querySelector("#ns-msgs");
+    if (!msgs) return;
+    const islands = this.page.islandTools();
+    watchStatusLine(msgs, () => this.page.name, [...islands.values()].map((i) => i.name));
+    new ChatTrail(msgs, islands, () => this.openMind?.()).attach(trace);
+    this.welcome?.watchChat(msgs);
   }
 }
