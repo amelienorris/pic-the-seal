@@ -42,7 +42,7 @@ export const TEAM = [
   { id: "navigator", label: "Navigator", about: "sails to a neighbor island, asks that island's own agent, and comes home with a souvenir." },
   { id: "diarist", label: "Diarist", about: "writes the journal and keeps interests, drawings and stamps." },
 ];
-const HELPERS = new Map(TEAM.slice(1).map((a) => [a.id, a]));
+export const HELPERS = new Map(TEAM.slice(1).map((a) => [a.id, a]));
 
 const nice = (id) => String(id || "").replace(/_/g, " ");
 const clip = (text, n) => {
