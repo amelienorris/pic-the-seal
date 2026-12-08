@@ -1,11 +1,13 @@
 // Cloudflare deploy of this repo as a static site, used to host Pic's neighbor islands on a
-// site of their own (see "Hosting" in README.md). Workers Builds runs `npx wrangler deploy`,
-// which needs this file. No build step: the repo is served as it is. The name must match
-// the Cloudflare project. free-chat/ has its own wrangler.toml and deploys separately.
+// site of their own (see "Hosting" in README.md). Workers Builds runs `npx wrangler deploy`
+// on main, which needs this file, and `npx wrangler preview` on other branches, which also
+// needs the empty "previews" block. No build step: the repo is served as it is. The name must
+// match the Cloudflare project. free-chat/ has its own wrangler.toml and deploys separately.
 {
   "name": "pic-islands",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "."
-  }
+  },
+  "previews": {}
 }
