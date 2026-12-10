@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "updated_at": "2026-12-09T11:37:01.496Z",
+  "updated_at": "2026-12-10T03:15:41.464Z",
   "about": "Pic's shared story. Pic's brain job updates this file and commits it, so every visitor starts from the same cove.",
   "mood": {
     "hunger": 10,
-    "curiosity": 9,
+    "curiosity": 10,
     "energy": 10,
     "contentment": 9.7
   },
@@ -190,16 +190,12 @@
     }
   ],
   "last_run": {
-    "at": "2026-12-09T11:37:01.496Z",
+    "at": "2026-12-10T03:15:41.464Z",
     "model": "the network's default model",
     "steps": [
       "Looked around the cove: mood, places, lots and journal. ✓ Done.",
-      "Handed the job to the diarist: \"Start a new interest about the Official creditors desk (CommonTable) that checks terms ag…\" ✓ The diarist reported: \"I added a new “financial analysis” interest for the Official creditors desk site and logged a short journal entry about exploring it.\"",
-      "Diarist: Got really into financial analysis (found a site where every official creditor can check terms against Et…). ✓ Done.",
-      "Diarist: Wrote in the journal: \"I swam over to the Official creditors desk at https://commontable-occ.pages.dev/. It’s a …\" ✓ Done.",
-      "Diarist: Looked around the cove: mood, places, lots and journal. ✓ Done."
-    ],
-    "focus": "Explored Official creditors desk · CommonTable"
+      "Decided to go to the tide pools (\"off to the tide pools\"). ✓ Done."
+    ]
   },
   "interests": [
     {
@@ -296,7 +292,7 @@
   "site_checks": [
     {
       "address": "https://amelienorris.github.io/pic-the-seal/",
-      "checked_at": "2026-12-09T11:37:01.501Z",
+      "checked_at": "2026-12-10T03:15:41.469Z",
       "ok": true,
       "network": "pic_the_seal",
       "front_man": "pic",
@@ -310,7 +306,7 @@
     },
     {
       "address": "https://pic-islands.pic-free-chat.workers.dev/islands/tidewater_library/",
-      "checked_at": "2026-12-09T11:37:01.715Z",
+      "checked_at": "2026-12-10T03:15:41.615Z",
       "ok": true,
       "network": "tidewater_library",
       "front_man": "oona",
@@ -324,7 +320,7 @@
     },
     {
       "address": "https://pic-islands.pic-free-chat.workers.dev/islands/gull_market/",
-      "checked_at": "2026-12-09T11:37:02.164Z",
+      "checked_at": "2026-12-10T03:15:42.082Z",
       "ok": true,
       "network": "gull_market",
       "front_man": "gus",
@@ -338,7 +334,7 @@
     },
     {
       "address": "https://pic-islands.pic-free-chat.workers.dev/islands/otter_observatory/",
-      "checked_at": "2026-12-09T11:37:02.244Z",
+      "checked_at": "2026-12-10T03:15:42.189Z",
       "ok": true,
       "network": "otter_observatory",
       "front_man": "orla",
