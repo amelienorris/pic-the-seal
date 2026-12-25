@@ -72,10 +72,14 @@ static, so the card points other agents at Pic's partner URL rather than an A2A 
   and then tells the visitor what happened. Each agent's `website_tools` list says which
   `website_*` tools it holds, and helpers skip the chat's forms (`cruse: false`), so their
   prompts stay small and the free chat stays cheap. A quick chat uses only the front agent.
-- **Building:** Pic designs buildings as plain data: up to 24 simple shapes (box, cylinder,
-  cone, sphere, dome, ring, wedge) in the cove's inks, on one of 12 lots. The site checks and
-  clamps every design (`js/world/buildings.js`), so a model can never run code or break the
-  world.
+- **Building:** Pic designs buildings as plain data: up to 24 parts in the cove's inks, on
+  one of 12 lots. A part is a simple shape (box, cylinder, cone, sphere, dome, ring, wedge,
+  capsule, taper, pyramid), which can lean (`tilt`) and come in mirrored pairs (`mirror`), or
+  a ready-made piece (seal, face, door, window, roof, tower, lantern, tree, flag, base). A
+  piece is a fixed recipe of simple shapes kept in the site's code, so even a small model's
+  "seal friend" looks like a seal. The architect's prompt has worked examples (seal,
+  lighthouse, snowman, hut). The site checks and clamps every design
+  (`js/world/buildings.js`), so a model can never run code or break the world.
 - **Island trips (agent to agent):** `islands/` holds three neighbor islands, each a small
   agentic website of its own: Tidewater Library (Oona the octopus, true ocean facts), Gull
   Market (Gus the gull, trinkets and gossip) and Otter Observatory (Orla the otter, the
@@ -193,6 +197,7 @@ Everything here is Apache 2.0. Other entrants are welcome to lift any of it.
 | Brain job | Gives a browser-only agent site "free time" on a schedule: serves the site in a GitHub Action, runs the real agent loop in a headless browser, and commits only the agent's own new state. | `.github/workflows/pic-brain.yml`, `tools/brain/run.mjs` |
 | Ollama context helper | Makes a local Ollama model with a 16k context window so small models don't stall after their first tool call, and checks that Ollama is running. | `tools/dev/check_ollama.mjs` |
 | Scripted fake model | An Ollama-compatible stand-in that walks the whole chat-to-action loop with no model and no key. Good for tests and demos. | `tools/dev/fake_ollama.mjs` |
+| Build preview | Renders building designs in the real cove and saves a picture of each, to check new shapes or pieces by eye: `node tools/dev/build_preview.mjs designs.json out/`. | `tools/dev/build_preview.mjs` |
 | Two-origin dev server | Serves the site and its partner sites on separate local origins, so cross-site trips and the consent card behave as they will when hosted. | `tools/dev/serve_dev.mjs` |
 | Island builder | Builds small partner agent sites from a HOCON file each. | `tools/islands/build_islands.mjs` |
 | Partner checker | Reads a partner site's public agent files the way a browser does, checks headers, and says what to add to your site. `node tools/agentify/scripts/check_partner.mjs <partner network URL>` | `tools/agentify/scripts/check_partner.mjs` |
