@@ -4,7 +4,7 @@
 // Operations return plain JSON. They refuse bad input with {ok: false, reason} and change
 // nothing; they only throw on unexpected failures.
 import { CoveWorld, PLACES, TRICKS, pacificHour } from "./world/world.js";
-import { LOTS, INKS, SHAPES, LIMITS, checkDesign } from "./world/buildings.js";
+import { LOTS, INKS, SHAPES, PIECES, LIMITS, checkDesign } from "./world/buildings.js";
 import { Hud } from "./hud.js";
 import { Mind } from "./mind.js";
 import { Atlas } from "./atlas.js";
@@ -394,6 +394,7 @@ export class PicPage {
       building: {
         lots: Object.entries(LOTS).map(([id, l]) => ({ id, name: l.name, floating: !!l.floating, building: taken.get(id)?.design.name || null })),
         shapes: SHAPES,
+        pieces: Object.keys(PIECES),
         inks: Object.keys(INKS),
         limits: LIMITS,
       },

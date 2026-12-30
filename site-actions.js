@@ -8,7 +8,7 @@
 // take a building down, and journal entries and offerings stay in this browser.
 import { App } from "./js/app.js";
 import { PLACES, TRICKS } from "./js/world/world.js";
-import { LOTS, INKS, SHAPES, LIMITS } from "./js/world/buildings.js";
+import { LOTS, INKS, SHAPES, PIECES, LIMITS } from "./js/world/buildings.js";
 import { ISLANDS } from "./js/world/islands.js";
 import { SKETCH } from "./js/sketch.js";
 import { LIMITS as INTEREST_LIMITS } from "./js/interests.js";
@@ -154,7 +154,7 @@ class SiteActions {
   static build() {
     return {
       name: "build",
-      description: `Pic builds a structure of his own design on a free lot. Pic walks there and it rises part by part. A design is up to ${LIMITS.parts} simple parts. Coordinates are in meters on the lot: x left/right, z back/front (+z faces the cove), y up from the ground, each between -${LIMITS.offset} and ${LIMITS.offset} (y 0 to ${LIMITS.height}). "at" is the center of a part's BASE, so a part sitting on another starts at that part's top. Pic is about 1.7 m tall. Returns the building id, or ok false with a reason (for example the lot is taken).`,
+      description: `Pic builds a structure of his own design on a free lot. Pic walks there and it rises part by part. A design is up to ${LIMITS.parts} parts; each part is a simple shape or a ready-made piece (a seal, a face, a door, a window, a roof, a tower, a lantern, a tree, a flag, a base). Coordinates are in meters on the lot: x left/right, z back/front (+z faces the cove and the visitor), y up from the ground, each between -${LIMITS.offset} and ${LIMITS.offset} (y 0 to ${LIMITS.height}). "at" is the center of a part's BASE, so a part sitting on another starts at that part's top. Pic is about 1.7 m tall. Returns the building id, or ok false with a reason (for example the lot is taken).`,
       effect: "write",
       inputSchema: {
         type: "object",
@@ -169,17 +169,21 @@ class SiteActions {
             type: "array",
             minItems: 1,
             maxItems: LIMITS.parts,
-            description: "The shapes, from the ground up.",
+            description: "The parts, from the ground up. Each has a shape or a piece.",
             items: {
               type: "object",
               additionalProperties: false,
-              required: ["shape", "size", "at", "ink"],
+              required: ["size", "at", "ink"],
               properties: {
-                shape: { type: "string", enum: SHAPES, description: "box; cylinder; cone; sphere; dome (half sphere, flat side down); ring (flat hoop: size [diameter, thickness, thickness]); wedge (gable roof, ridge along z)." },
+                piece: { type: "string", enum: Object.keys(PIECES), description: `A ready-made piece, front facing +z: ${Object.entries(PIECES).map(([k, v]) => `${k} (${v.about})`).join(" ")}` },
+                shape: { type: "string", enum: SHAPES, description: "A simple shape, when no piece fits: box; cylinder; cone; sphere (stretch it with size for an egg or ellipsoid); dome (half sphere, flat side down); ring (flat hoop: size [diameter, thickness, thickness]); wedge (gable roof, ridge along z); capsule (rounded pill, standing up); taper (round, narrower at the top); pyramid." },
                 size: vec3("[width x, height y, depth z] in meters, 0.1 to 6 each.", 0.1, LIMITS.size),
                 at: vec3("[x, y, z] of the part's base center on the lot.", -LIMITS.offset, LIMITS.height),
                 turn: { type: "number", minimum: -180, maximum: 180, description: "Optional: turn around the vertical axis, in degrees." },
+                tilt: { type: "array", minItems: 2, maxItems: 2, items: { type: "number", minimum: -LIMITS.tilt, maximum: LIMITS.tilt }, description: "Optional: [forward, sideways] lean in degrees, pivoting on the base. [90, 0] lays a part down pointing at the visitor (a carrot nose); [0, -60] leans it out to the right (a stick arm)." },
+                mirror: { type: "boolean", description: "Optional: also place a mirror copy at -x. Use for pairs: arms, windows, flippers." },
                 ink: { type: "string", enum: Object.keys(INKS), description: "Color." },
+                ink2: { type: "string", enum: Object.keys(INKS), description: "Optional: a piece's second color (belly, stripes, frame, glass, glow)." },
               },
             },
           },
